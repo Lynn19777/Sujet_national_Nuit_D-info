@@ -17,6 +17,8 @@
   // à partir de FAR, elles passent en version « lointaine » aux couleurs unies, bien moins coûteuse.
   var WINDOW = 3;
   var FAR = 2;
+  var FAR_BAYS = 2;         // longueur, en travées, de la suite du couloir esquissée au-delà
+
 
   var section = gallery.closest("[data-frise]");
   var frame = gallery.querySelector("[data-gallery-frame]");
@@ -38,7 +40,7 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var MIN = -1;
-  var MAX = bays.length - 2; // la dernière travée (l'aube) se regarde depuis l'avant-dernière position
+  var MAX = END;             // on s'arrête dans la dernière salle, face à l'aube (le vestibule, derrière l'entrée, ne compte pas)
   var position = MIN;
   var busy = false;          // un tableau est en vol ou décroché : la caméra ne bouge plus
 
@@ -79,18 +81,27 @@
     bay.style.setProperty("--k", bay.getAttribute("data-bay"));
   });
 
+  // La travée qu'on vient de quitter reste dessinée, réduite à ses murs, son sol et sa voûte :
+  // elle borde les côtés de l'écran quand on regarde un peu à gauche ou à droite. Les plus anciennes disparaissent.
   function hidePassedBays() {
     bays.forEach(function (bay) {
-      var behind = Number(bay.getAttribute("data-bay")) < position;
+      var distance = Number(bay.getAttribute("data-bay")) - position;
+      var behind = distance < -1;
+      var trailing = distance === -1;
       // Le focus clavier ne doit pas disparaître avec la travée : il revient à la galerie.
-      if (behind && bay.contains(document.activeElement)) viewport.focus({ preventScroll: true });
+      if ((behind || trailing) && bay.contains(document.activeElement)) viewport.focus({ preventScroll: true });
       bay.classList.toggle("is-behind", behind);
+      bay.classList.toggle("is-trailing", trailing);
     });
   }
 
-  // Une travée franchie n'est retirée qu'une fois le pas terminé.
+  // Une fois arrivé : on retire les travées franchies et on ramène le décor au budget normal.
+  function settle() {
+    render();
+    hidePassedBays();
+  }
   world.addEventListener("transitionend", function (event) {
-    if (event.target === world && event.propertyName === "transform") hidePassedBays();
+    if (event.target === world && event.propertyName === "transform") settle();
   });
 
   // ---------------------------------------------------------- caméra
@@ -98,18 +109,35 @@
     return pos * DEPTH + DEPTH / 2 - VIEW;
   }
 
-  function render() {
+  // `from` : la position de départ d'une marche en cours. Pendant le trajet, tout ce que la caméra traverse
+  // reste dessiné et la suite du couloir est posée au-delà du point le plus lointain du trajet (sinon, en
+  // reculant de plusieurs travées, la caméra la traverserait). settle() ramène ensuite au budget normal.
+  function render(from) {
+    if (from === undefined || !motionAllowed()) from = position;
+    var reach = Math.max(from, position);
     world.style.transform = "translate3d(0, 0, " + cameraZ(position) + "px)";
 
     bays.forEach(function (bay) {
-      var distance = Number(bay.getAttribute("data-bay")) - position;
-      if (distance >= 0) bay.classList.remove("is-behind"); // en reculant, la travée réapparaît tout de suite
-      bay.classList.toggle("is-out", distance > WINDOW);
-      bay.classList.toggle("is-far", distance >= FAR);
+      var k = Number(bay.getAttribute("data-bay"));
+      var distance = k - position;
+      // En reculant, la travée retrouvée réapparaît tout de suite, et celle de derrière revient en coque.
+      // (En avançant, la travée quittée ne devient une coque qu'à la fin du pas : voir hidePassedBays.)
+      if (distance >= 0) bay.classList.remove("is-behind", "is-trailing");
+      else if (distance === -1 && bay.classList.contains("is-behind")) {
+        bay.classList.remove("is-behind");
+        bay.classList.add("is-trailing");
+      }
+      bay.classList.toggle("is-out", k - reach > WINDOW);
+      // Tout le détail seulement autour du départ et de l'arrivée : les travées qu'on ne fait que survoler
+      // pendant un long trajet restent en aplats (sinon la première image du trajet doit tout peindre).
+      var nearStart = k - from >= -1 && k - from < FAR;
+      var nearEnd = distance >= -1 && distance < FAR;
+      bay.classList.toggle("is-far", !nearStart && !nearEnd);
     });
 
-    // Un seul plan de brume ferme le couloir visible et laisse deviner la suite.
-    var lastVisible = position + WINDOW;
+    // Au-delà des travées dessinées, le couloir continue en quelques plans unis qui s'assombrissent,
+    // jusqu'à une porte éclairée : deux travées de long au plus, jamais plus loin que le bout du musée.
+    var lastVisible = reach + WINDOW;
     if (lastVisible >= END) {
       fog.classList.add("is-hidden");
     } else {
@@ -118,6 +146,7 @@
       fog.classList.remove("is-hidden");
       fog.setAttribute("data-ahead", kind === "bay" ? (ahead.classList.contains("is-future") ? "future" : "past") : kind);
       fog.style.transform = "translateZ(" + -(lastVisible + 1) * DEPTH + "px)";
+      fog.style.setProperty("--far-len", Math.min(FAR_BAYS, END - lastVisible) * DEPTH + "px");
     }
     if (!motionAllowed()) hidePassedBays();
 
@@ -140,8 +169,9 @@
     if (busy) return;
     var next = Math.max(MIN, Math.min(MAX, target));
     if (next === position) return;
+    var from = position;
     position = next;
-    render();
+    render(from);
   }
 
   function paintingFor(year) {
@@ -181,7 +211,7 @@
     var bestArea = 0;
     paintings.forEach(function (painting) {
       var bay = painting.parentElement;
-      if (bay.classList.contains("is-behind") || bay.classList.contains("is-out")) return;
+      if (bay.classList.contains("is-behind") || bay.classList.contains("is-trailing") || bay.classList.contains("is-out")) return;
       var box = painting.getBoundingClientRect();
       var ghost = painting.nextElementSibling;
       if (!contains(box, x, y) && !(ghost && contains(ghost.getBoundingClientRect(), x, y))) return;
@@ -379,10 +409,11 @@
     var k = Number(painting.getAttribute("data-bay"));
     if (k !== position) {
       // Tableau plus loin dans le couloir : on marche d'abord jusqu'à lui.
+      var from = position;
       position = k;
-      render();
+      render(from);
       await afterTransform(world, WALK_MS);
-      hidePassedBays();
+      settle();
     }
 
     lifted = painting;
@@ -537,4 +568,5 @@
   }
 
   render();
+  hidePassedBays();
 })();

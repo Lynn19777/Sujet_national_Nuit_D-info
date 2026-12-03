@@ -106,10 +106,13 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
 .bay > .painting { pointer-events: auto; }
 
 /* ---------- Budget de rendu (gallery.js) ----------
-   is-behind : travée franchie ; is-out : au-delà de la fenêtre visible ; toutes deux retirées du rendu.
+   is-behind : travée franchie depuis plus d'un pas ; is-out : au-delà de la fenêtre visible ; toutes deux retirées du rendu.
+   is-trailing : la travée juste derrière la caméra, réduite à ses murs, son sol et sa voûte : presque entièrement hors
+   champ, elle borde les côtés de l'écran quand le regard suit la souris (sans elle, on verrait du noir).
    is-far : les deux dernières travées visibles, en couleurs unies que le navigateur dessine sans texture. */
 .bay.is-behind,
 .bay.is-out,
+.bay.is-trailing > :not(.bay-wall):not(.bay-floor):not(.bay-vault),
 .gallery[data-asleep] .gallery-world,
 .gallery[data-asleep] .gallery-overlay { visibility: hidden; }
 
@@ -133,38 +136,122 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
 .bay.is-far .wall-panel { background: #1f1b16; box-shadow: none; }
 .bay.is-far .portal-ring { animation: none; }
 
-/* La brume ferme le couloir visible et laisse deviner ce qui vient après. */
+/* ---------- La suite du couloir, au-delà des travées dessinées ----------
+   De vrais plans en 3D (murs, sol, voûte, porte du fond), donc une perspective nette qui prolonge exactement
+   les travées, mais sans aucun détail : des aplats, une pilastre toutes les 900 px pour le rythme des arcs,
+   et un voile qui s'assombrit avec la distance. Neuf plans unis, peints une fois, au lieu de quatre travées. */
 .gallery-fog {
+  --far-len: 1800px;
+  --far-wall: #a8977a;
+  --far-band: #6f5a3c;
+  --far-skirt: #3b2a1a;
+  --far-pillar: #c2b293;
+  --far-floor: #cbbd9f;
+  --far-sky: #0c1a3a;
+  --far-rib: #46557c;
+  --far-shade: 12, 10, 9;
+  --far-end: #231f1a;
+  --far-door: linear-gradient(180deg, #fff8e2, #f6e2b0 60%, #e0bb72);
+  --far-glow: rgba(246, 226, 176, .55);
   position: absolute;
   left: 50%;
   top: 40%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.gallery-fog > * { position: absolute; left: 0; top: 0; display: block; }
+.gallery-fog[data-ahead="future"],
+.gallery-fog[data-ahead="end"] {
+  --far-wall: #8a80bf;
+  --far-band: #3a2f78;
+  --far-skirt: #120a35;
+  --far-pillar: #a99fdc;
+  --far-floor: #17123a;
+  --far-sky: #1c1150;
+  --far-rib: #4b3f8f;
+  --far-shade: 8, 5, 24;
+  --far-end: #1c1831;
+  --far-door: linear-gradient(180deg, #f2eeff, #c9bcff 60%, #8f7fe6);
+  --far-glow: rgba(201, 188, 255, .5);
+}
+.gallery-fog[data-ahead="portal"] {
+  --far-door: linear-gradient(180deg, #e9fff6, #7cffcb 55%, #b49cff);
+  --far-glow: rgba(124, 255, 203, .5);
+}
+.gallery-fog[data-ahead="end"] {
+  --far-door: linear-gradient(180deg, #fff6d8, #ffd27a 50%, #ff9a5c);
+  --far-glow: rgba(255, 196, 120, .6);
+}
+.gallery-fog.is-hidden { visibility: hidden; }
+
+/* Murs : bandeau haut et plinthe comme dans les travées, pilastres, puis le voile du lointain. */
+.far-wall {
+  width: var(--far-len);
+  height: 640px;
+  margin: -320px 0 0 calc(var(--far-len) / -2);
+  background:
+    linear-gradient(var(--far-dir), rgba(var(--far-shade), 0), rgba(var(--far-shade), .85)),
+    linear-gradient(180deg, var(--far-band) 0 3%, transparent 3% 91.5%, var(--far-skirt) 91.5%),
+    repeating-linear-gradient(var(--far-dir), var(--far-pillar) 0 34px, transparent 34px 900px),
+    var(--far-wall);
+}
+/* Le mur de gauche se lit de gauche à droite vers le fond, celui de droite de droite à gauche. */
+.far-wall-left { --far-dir: 90deg; transform: translateX(-550px) translateZ(calc(var(--far-len) / -2)) rotateY(90deg); }
+.far-wall-right { --far-dir: 270deg; transform: translateX(550px) translateZ(calc(var(--far-len) / -2)) rotateY(-90deg); }
+
+/* Sol : aplat de marbre, tapis rouge bordé d'or (une ligne lumineuse dans le futur). Le haut du plan est le fond. */
+.far-floor {
+  width: 1100px;
+  height: var(--far-len);
+  margin: calc(var(--far-len) / -2) 0 0 -550px;
+  transform: translateY(320px) translateZ(calc(var(--far-len) / -2)) rotateX(90deg);
+  background:
+    linear-gradient(0deg, rgba(var(--far-shade), 0), rgba(var(--far-shade), .85)),
+    linear-gradient(90deg, transparent 0 calc(50% - 150px), #c9a24a calc(50% - 150px) calc(50% - 141px), #6e0f22 calc(50% - 141px) calc(50% + 141px), #c9a24a calc(50% + 141px) calc(50% + 150px), transparent calc(50% + 150px)),
+    var(--far-floor);
+}
+.gallery-fog[data-ahead="future"] .far-floor,
+.gallery-fog[data-ahead="end"] .far-floor {
+  background:
+    linear-gradient(0deg, rgba(var(--far-shade), 0), rgba(var(--far-shade), .85)),
+    linear-gradient(90deg, transparent 0 calc(50% - 3px), #7cffcb calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)),
+    var(--far-floor);
+}
+
+/* Voûte : les mêmes cinq lames que les travées, prolongées, avec un arc toutes les 900 px. Le haut du plan est l'avant. */
+.far-vault {
+  width: 341px;
+  height: var(--far-len);
+  margin: calc(var(--far-len) / -2) 0 0 -170.5px;
+  transform: translateY(-320px) translateZ(calc(var(--far-len) / -2)) rotateZ(var(--a)) translateY(-523px) rotateX(-90deg);
+  background:
+    linear-gradient(180deg, rgba(var(--far-shade), 0), rgba(var(--far-shade), .85)),
+    repeating-linear-gradient(180deg, var(--far-rib) 0 26px, transparent 26px 900px),
+    var(--far-sky);
+}
+
+/* Le fond : un mur sombre en plein cintre, percé d'une porte éclairée aux bords nets. */
+.far-end {
   width: 1100px;
   height: 1190px;
   margin: -870px 0 0 -550px;
   border-radius: 550px 550px 0 0;
-  /* Un couloir peint en trompe-l'œil : murs sur les côtés, voûte en haut, sol et tapis en bas, lumière au fond. */
-  --glow: radial-gradient(ellipse 22% 26% at 50% 80%, #f3e3bd, rgba(243, 227, 189, 0) 100%);
-  --walls: linear-gradient(90deg, #8f8068 0 9%, rgba(143, 128, 104, 0) 24% 76%, #8f8068 91%);
-  --carpet: linear-gradient(90deg, transparent 0 40%, #5c0d1d 40% 60%, transparent 60%) bottom / 100% 16% no-repeat;
-  --depth: linear-gradient(180deg, #0c1a3a 0%, #17182a 42%, #3e3426 74%, #8a7c63 100%);
-  background: var(--glow), var(--carpet), var(--walls), var(--depth);
+  transform: translateZ(calc(var(--far-len) * -1));
+  background: var(--far-end);
 }
-.gallery-fog[data-ahead="future"] {
-  --glow: radial-gradient(ellipse 22% 26% at 50% 80%, #c9bcff, rgba(201, 188, 255, 0) 100%);
-  --walls: linear-gradient(90deg, #7d73b3 0 9%, rgba(125, 115, 179, 0) 24% 76%, #7d73b3 91%);
-  --carpet: linear-gradient(90deg, transparent 0 49.4%, #7cffcb 49.4% 50.6%, transparent 50.6%) bottom / 100% 16% no-repeat;
-  --depth: linear-gradient(180deg, #1c1150 0%, #120c30 45%, #17123a 100%);
+.far-end::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 300px;
+  height: 470px;
+  margin-left: -150px;
+  border-radius: 150px 150px 0 0;
+  background: var(--far-door);
+  box-shadow: 0 0 90px 18px var(--far-glow);
 }
-.gallery-fog[data-ahead="portal"] {
-  --glow: radial-gradient(ellipse 30% 34% at 50% 78%, #7cffcb, #b49cff 45%, rgba(180, 156, 255, 0) 100%);
-}
-.gallery-fog[data-ahead="end"] {
-  --glow: radial-gradient(ellipse 30% 36% at 50% 78%, #fff3c4, #ffb37a 45%, rgba(255, 179, 122, 0) 100%);
-  --walls: linear-gradient(90deg, #7d73b3 0 9%, rgba(125, 115, 179, 0) 24% 76%, #7d73b3 91%);
-  --carpet: linear-gradient(90deg, transparent 0 49.4%, #7cffcb 49.4% 50.6%, transparent 50.6%) bottom / 100% 16% no-repeat;
-  --depth: linear-gradient(180deg, #1c1150 0%, #120c30 45%, #17123a 100%);
-}
-.gallery-fog.is-hidden { visibility: hidden; }
 
 /* ---------- Murs ---------- */
 .bay-wall {

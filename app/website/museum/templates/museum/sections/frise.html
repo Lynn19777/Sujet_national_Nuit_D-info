@@ -53,6 +53,11 @@
           <div class="gallery-head" data-gallery-head>
             <div class="gallery-world" data-gallery-world>
 
+              {# Le vestibule, derrière la caméra au départ : seulement des murs, pour que regarder de côté ne montre jamais le vide. #}
+              <div class="bay bay-vestibule" data-bay="-2" data-kind="vestibule" aria-hidden="true">
+                {% include "museum/includes/gallery_shell.html" with keystone="" %}
+              </div>
+
               <div class="bay bay-entrance" data-bay="-1" data-kind="entrance" data-label="Hall d'entrée">
                 {% include "museum/includes/gallery_shell.html" with keystone="MMVI" %}
                 <div class="gallery-banner" aria-hidden="true"><span>La Galerie du Temps</span><small>2006 ⟶ 2046</small></div>
@@ -107,7 +112,12 @@
                 </div>
               </div>
 
-              <div class="gallery-fog" data-gallery-fog data-ahead="past" aria-hidden="true"></div>
+              {# La suite du couloir, au-delà des travées dessinées : quelques plans unis qui s'assombrissent au loin. #}
+              <div class="gallery-fog" data-gallery-fog data-ahead="past" aria-hidden="true">
+                <i class="far-wall far-wall-left"></i><i class="far-wall far-wall-right"></i><i class="far-floor"></i>
+                <i class="far-vault s1"></i><i class="far-vault s2"></i><i class="far-vault s3"></i><i class="far-vault s4"></i><i class="far-vault s5"></i>
+                <i class="far-end"></i>
+              </div>
 
             </div>
           </div>
