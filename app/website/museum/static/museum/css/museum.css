@@ -402,6 +402,7 @@ progress::-moz-progress-bar { background: var(--yellow); }
   line-height: .9;
   letter-spacing: -.01em;
   text-shadow: 3px 3px 0 #04152b, -2px -2px 0 #04152b, 2px -2px 0 #04152b, -2px 2px 0 #04152b, 0 10px 30px rgba(0, 0, 0, .5);
+  padding-top: .2em;
 }
 .h1-mid { color: #fff; font-size: clamp(1.6rem, 4.4vw, 3rem); font-weight: 800; letter-spacing: .04em; }
 .hero-span { display: flex; align-items: center; gap: 1rem; max-width: 30rem; margin-bottom: 1.4rem; }
