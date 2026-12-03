@@ -1,0 +1,103 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Musée des réussites de l'Humanité · 2006–2046{% endblock %}</title>
+  <meta name="description" content="{% block description %}Le musée des réussites de l'Humanité, de 2006 à 2046 : inventions, découvertes et souvenirs du futur. Nuit de l'Info 2026.{% endblock %}">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="{% static 'museum/img/favicon.svg' %}" type="image/svg+xml">
+  <script src="{% static 'museum/js/prefs.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'museum/css/museum.css' %}">
+  <script src="{% static 'museum/js/museum.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="wrap header-top">
+      <a class="brand" href="{{ anchor_base }}#accueil">
+        <span class="brand-icon" aria-hidden="true">🏛️</span>
+        <span class="brand-text">Musée des réussites <span class="brand-sub">de l'Humanité · 2006–2046</span></span>
+      </a>
+
+      <form class="search-form" role="search" action="{{ anchor_base|default:'' }}#recherche" method="get">
+        <label for="site-search" class="visually-hidden">Rechercher une réussite</label>
+        <input type="search" id="site-search" name="q" value="{{ query|default:'' }}" placeholder="Rechercher une réussite…" maxlength="100">
+        <button type="submit" class="button">Rechercher</button>
+      </form>
+
+      <details class="prefs js-only">
+        <summary class="button button-ghost">Préférences d'affichage</summary>
+        <div class="prefs-panel">
+          <fieldset>
+            <legend>Adapter le musée à vos besoins</legend>
+            <label><input type="checkbox" data-pref="large-text"> Agrandir le texte</label>
+            <label><input type="checkbox" data-pref="contrast"> Contraste renforcé</label>
+            <label><input type="checkbox" data-pref="dys"> Lecture facilitée (espacement accru)</label>
+            <label><input type="checkbox" data-pref="no-motion"> Supprimer les animations</label>
+            <label><input type="checkbox" data-pref="no-fade"> Désactiver l'effacement des souvenirs</label>
+          </fieldset>
+          <button type="button" class="button button-ghost" data-prefs-reset>Réinitialiser</button>
+          <p class="small"><a href="{{ anchor_base }}#accessibilite">En savoir plus sur l'accessibilité</a></p>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="sticky-bar">
+    <nav class="main-nav" aria-label="Sections du musée">
+      <ul class="wrap">
+        <li><a href="{{ anchor_base }}#salles" data-spy="salles">Salles</a></li>
+        <li><a href="{{ anchor_base }}#frise" data-spy="frise">Frise 2006–2046</a></li>
+        <li><a href="{{ anchor_base }}#visites" data-spy="visites">Visites guidées</a></li>
+        <li><a href="{{ anchor_base }}#expositions" data-spy="expositions">Expositions</a></li>
+        <li><a href="{{ anchor_base }}#collections" data-spy="collections">Collections insolites</a></li>
+        <li><a href="{{ anchor_base }}#livre-d-or" data-spy="livre-d-or">Livre d'or</a></li>
+        <li><a href="{{ anchor_base }}#a-propos" data-spy="a-propos">À propos</a></li>
+      </ul>
+    </nav>
+
+    <div class="memory-bar js-only" id="memory-bar" data-start="{{ memory_start }}" data-end="{{ memory_end }}">
+      <div class="wrap memory-inner">
+        <p class="memory-text" id="memory-label">
+          <span aria-hidden="true">🧠</span>
+          Souvenirs du futur : <strong data-memory-percent>100 %</strong>
+          <span class="memory-status" data-memory-status></span>
+        </p>
+        <progress max="100" value="100" aria-labelledby="memory-label" data-memory-progress></progress>
+      </div>
+    </div>
+  </div>
+
+  <main id="contenu" tabindex="-1">
+    {% if messages %}
+      <div class="wrap messages" role="status">
+        {% for message in messages %}
+          <p class="message message-{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p><strong>Musée des réussites de l'Humanité</strong>, imaginé pendant la Nuit de l'Info 2026, 20e édition.</p>
+        <p class="small">Les pièces marquées « Souvenir du futur » sont des fictions rapportées de 2046. Les autres relatent des faits réels.</p>
+      </div>
+      <nav aria-label="Liens de pied de page">
+        <ul class="footer-links">
+          <li><a href="{{ anchor_base }}#accueil">Retour en haut</a></li>
+          <li><a href="{{ anchor_base }}#a-propos">À propos du musée</a></li>
+          <li><a href="{{ anchor_base }}#accessibilite">Accessibilité</a></li>
+          <li><a href="{{ anchor_base }}#livre-d-or">Livre d'or</a></li>
+        </ul>
+      </nav>
+      <p class="small">Site sobre : aucune police, image ni script venus d'ailleurs. Fonctionne sans JavaScript.</p>
+    </div>
+  </footer>
+  <p class="visually-hidden" aria-live="polite" id="live-region"></p>
+</body>
+</html>

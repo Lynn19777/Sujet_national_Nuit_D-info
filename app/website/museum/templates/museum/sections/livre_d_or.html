@@ -1,0 +1,55 @@
+<section id="livre-d-or" class="section-block section-alt" aria-labelledby="titre-livre-d-or">
+  <div class="wrap">
+    <h2 id="titre-livre-d-or">Le livre d'or du futur</h2>
+    <p class="lead">Quelle réussite aimeriez-vous voir exposée dans ce musée en 2046 ? Laissez votre idée aux générations futures.</p>
+
+    <div class="two-cols">
+      <div>
+        <h3>Signer le livre d'or</h3>
+        <form method="post" action="{% url 'museum:home' %}#livre-d-or" class="form" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          {% for field in form %}
+            {% if field.name == "website" %}
+              <div class="honeypot" aria-hidden="true">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}" tabindex="-1" autocomplete="off">
+              </div>
+            {% else %}
+              <div class="field{% if field.errors %} has-error{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">(obligatoire)</span>{% endif %}</label>
+                {% if field.help_text %}<p class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+                {{ field }}
+                {% if field.errors %}
+                  <p class="error" id="{{ field.auto_id }}_error" role="alert">{{ field.errors|join:" " }}</p>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+          <button type="submit" class="button button-primary">Envoyer vers le futur</button>
+        </form>
+      </div>
+
+      <div>
+        <h3>Les derniers messages</h3>
+        {% if entries %}
+          <ul class="guestbook">
+            {% for entry in entries %}
+              <li class="card">
+                <div class="card-body">
+                  <p>{{ entry.message|linebreaksbr }}</p>
+                  <p class="card-meta">— {{ entry.display_name }}, le <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j F Y à H\hi" }}</time></p>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Le livre d'or est encore vierge. Soyez la première ou le premier à écrire !</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

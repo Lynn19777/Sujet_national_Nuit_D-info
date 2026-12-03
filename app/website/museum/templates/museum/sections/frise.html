@@ -1,0 +1,75 @@
+<section id="frise" class="section-block section-alt" aria-labelledby="titre-frise">
+  <div class="wrap">
+    <h2 id="titre-frise">La frise 2006–2046</h2>
+    <p class="lead">Quarante ans de réussites, année par année. Jusqu'en 2026, l'histoire vérifiée ; au-delà, les souvenirs du futur.</p>
+
+    <form class="filters" method="get" action="#frise" aria-label="Filtrer la frise">
+      <div class="field">
+        <label for="filtre-nature">Nature</label>
+        <select id="filtre-nature" name="nature">
+          <option value="">Toutes</option>
+          {% for value, label in memories %}
+            <option value="{{ value }}"{% if selected.nature == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filtre-origine">Origine</label>
+        <select id="filtre-origine" name="origine">
+          <option value="">Toutes</option>
+          {% for value, label in origins %}
+            <option value="{{ value }}"{% if selected.origine == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="filtre-salle">Salle</label>
+        <select id="filtre-salle" name="salle">
+          <option value="">Toutes</option>
+          {% for room in rooms %}
+            <option value="{{ room.slug }}"{% if selected.salle == room.slug %} selected{% endif %}>{{ room.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field field-actions">
+        <button type="submit" class="button button-primary">Filtrer</button>
+        {% if is_filtered %}<a href="{% url 'museum:home' %}#frise">Tout afficher</a>{% endif %}
+      </div>
+    </form>
+
+    <p role="status">{{ timeline_count }} réussite{{ timeline_count|pluralize }} sur la frise.</p>
+
+    {% if years %}
+      <ol class="timeline">
+        {% for group in years %}
+          {% if group.now_marker %}
+            <li class="timeline-now">
+              <p><span aria-hidden="true">⏳</span> Décembre 2026 : vous êtes ici. La suite est faite de souvenirs du futur.</p>
+            </li>
+          {% endif %}
+          <li class="timeline-year{% if group.is_future %} is-future{% endif %}">
+            <h3 class="timeline-label">{{ group.year }}</h3>
+            <ul class="timeline-items">
+              {% for exhibit in group.exhibits %}
+                <li class="timeline-item theme-{{ exhibit.room.theme }}">
+                  <span class="timeline-icon{% if exhibit.is_future %} memory-fade{% endif %}" aria-hidden="true"{% if exhibit.is_future %} data-memory="{{ exhibit.slug }}"{% endif %}>{{ exhibit.icon }}</span>
+                  <div>
+                    <h4><a href="#reussite-{{ exhibit.slug }}">{{ exhibit.title }}</a></h4>
+                    <p>{{ exhibit.summary }}</p>
+                    <p class="badges">
+                      <span class="badge badge-{{ exhibit.memory }}">{{ exhibit.get_memory_display }}</span>
+                      <span class="badge">{{ exhibit.get_origin_display }}</span>
+                      <span class="badge">{{ exhibit.room.name }}</span>
+                    </p>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p>Aucune réussite ne correspond à ces filtres. <a href="{% url 'museum:home' %}#frise">Afficher toute la frise</a>.</p>
+    {% endif %}
+  </div>
+</section>

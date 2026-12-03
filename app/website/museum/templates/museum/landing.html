@@ -1,0 +1,14 @@
+{% extends "museum/base.html" %}
+
+{% block content %}
+  {% include "museum/sections/accueil.html" %}
+  {% if query %}{% include "museum/sections/recherche.html" %}{% endif %}
+  {% include "museum/sections/salles.html" %}
+  {% include "museum/sections/frise.html" %}
+  {% include "museum/sections/visites.html" %}
+  {% include "museum/sections/expositions.html" %}
+  {% include "museum/sections/collections.html" %}
+  {% include "museum/sections/livre_d_or.html" %}
+  {% include "museum/sections/a_propos.html" %}
+  {% include "museum/sections/accessibilite.html" %}
+{% endblock %}

@@ -1,0 +1,23 @@
+<section id="collections" class="section-block" aria-labelledby="titre-collections">
+  <div class="wrap">
+    <h2 id="titre-collections">Les collections insolites</h2>
+    <p class="lead">Des collections qui traversent les salles et rapprochent des réussites qu'on n'aurait jamais pensé à exposer côte à côte.</p>
+
+    <div class="grid grid-wide">
+      {% for collection in collections %}
+        <article id="collection-{{ collection.slug }}" class="card collection-card" aria-labelledby="titre-collection-{{ collection.slug }}">
+          <div class="card-art" aria-hidden="true">{{ collection.icon }}</div>
+          <div class="card-body">
+            <h3 class="card-title" id="titre-collection-{{ collection.slug }}">{{ collection.name }}</h3>
+            <p>{{ collection.description }}</p>
+            <ul class="piece-list">
+              {% for exhibit in collection.exhibits.all %}
+                <li><span aria-hidden="true">{{ exhibit.icon }}</span> <a href="#reussite-{{ exhibit.slug }}">{{ exhibit.title }}</a> <span class="small">({{ exhibit.year }})</span></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+<article id="reussite-{{ exhibit.slug }}" class="card exhibit-card theme-{{ exhibit.room.theme }}{% if exhibit.is_future %} is-future{% endif %}" aria-labelledby="titre-reussite-{{ exhibit.slug }}">
+  <div class="card-art{% if exhibit.is_future %} memory-fade{% endif %}" aria-hidden="true"{% if exhibit.is_future %} data-memory="{{ exhibit.slug }}"{% endif %}>{{ exhibit.icon }}</div>
+  <div class="card-body">
+    <p class="card-meta"><span class="year">{{ exhibit.year }}</span> · {{ exhibit.get_origin_display }}</p>
+    <h4 class="card-title" id="titre-reussite-{{ exhibit.slug }}">{{ exhibit.title }}</h4>
+    <p>{{ exhibit.summary }}</p>
+    <p class="badges"><span class="badge badge-{{ exhibit.memory }}">{{ exhibit.get_memory_display }}</span></p>
+
+    <details class="more">
+      <summary>En savoir plus<span class="visually-hidden"> : {{ exhibit.title }}</span></summary>
+      <dl class="facts-compact">
+        <div><dt>Qui ?</dt><dd>{{ exhibit.who }}</dd></div>
+        {% if exhibit.place %}<div><dt>Où ?</dt><dd>{{ exhibit.place }}</dd></div>{% endif %}
+      </dl>
+      <h5>L'histoire</h5>
+      {{ exhibit.description|linebreaks }}
+      <h5>Ce que ça a changé</h5>
+      {{ exhibit.impact|linebreaks }}
+      {% if exhibit.is_future %}
+        <p class="notice-inline"><strong>Souvenir du futur :</strong> cette pièce a été rapportée de 2046. C'est une fiction imaginée pour inspirer, pas un fait établi.</p>
+        <p class="js-only"><button type="button" class="button" data-revive="{{ exhibit.slug }}">Raviver ce souvenir</button></p>
+      {% endif %}
+      {% with collections=exhibit.collections.all exhibitions=exhibit.exhibitions.all stops=exhibit.tour_stops.all %}
+        {% if collections or exhibitions or stops %}
+          <h5>À retrouver aussi dans</h5>
+          <ul class="inline-links">
+            {% for collection in collections %}<li><a href="#collection-{{ collection.slug }}">{{ collection.name }}</a></li>{% endfor %}
+            {% for exhibition in exhibitions %}<li><a href="#exposition-{{ exhibition.slug }}">{{ exhibition.title }}</a></li>{% endfor %}
+            {% for stop in stops %}<li><a href="#etape-{{ stop.tour.slug }}-{{ stop.position }}">{{ stop.tour.title }}, étape {{ stop.position }}</a></li>{% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+    </details>
+  </div>
+</article>

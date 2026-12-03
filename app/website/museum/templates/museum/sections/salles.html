@@ -1,0 +1,31 @@
+<section id="salles" class="section-block" aria-labelledby="titre-salles">
+  <div class="wrap">
+    <h2 id="titre-salles">Les salles thématiques</h2>
+    <p class="lead">Six salles, quarante ans de réussites. Chacune mêle faits historiques et souvenirs du futur autour d'un même thème. Ouvrez « En savoir plus » sur une pièce pour lire son histoire.</p>
+    <ul class="pill-list" aria-label="Aller directement à une salle">
+      {% for room in rooms %}
+        <li><a class="pill theme-{{ room.theme }}" href="#salle-{{ room.slug }}"><span aria-hidden="true">{{ room.icon }}</span> {{ room.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% for room in rooms %}
+    <section id="salle-{{ room.slug }}" class="room theme-{{ room.theme }}" aria-labelledby="titre-salle-{{ room.slug }}">
+      <div class="wrap">
+        <header class="room-header">
+          <div class="page-art" aria-hidden="true">{{ room.icon }}</div>
+          <div>
+            <h3 id="titre-salle-{{ room.slug }}">{{ room.name }}</h3>
+            <p class="kicker">{{ room.tagline }} · {{ room.exhibit_list|length }} pièce{{ room.exhibit_list|length|pluralize }}</p>
+            <p>{{ room.description }}</p>
+          </div>
+        </header>
+        <div class="grid">
+          {% for exhibit in room.exhibit_list %}
+            {% include "museum/includes/exhibit_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+</section>

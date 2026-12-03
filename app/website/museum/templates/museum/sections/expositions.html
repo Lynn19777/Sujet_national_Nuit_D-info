@@ -1,0 +1,15 @@
+<section id="expositions" class="section-block section-alt" aria-labelledby="titre-expositions">
+  <div class="wrap">
+    <h2 id="titre-expositions">Expositions permanentes et éphémères</h2>
+    <p class="lead">Les expositions permanentes sont toujours ouvertes. Les expositions éphémères ont leurs propres horaires : l'une d'elles ne dure que la Nuit de l'Info.</p>
+
+    <h3>Ouvertes en ce moment</h3>
+    {% include "museum/includes/exhibition_cards.html" with exhibitions=open_exhibitions empty_text="Aucune exposition ouverte en ce moment." %}
+
+    <h3>À venir</h3>
+    {% include "museum/includes/exhibition_cards.html" with exhibitions=upcoming_exhibitions empty_text="Aucune exposition annoncée pour l'instant." %}
+
+    <h3>Terminées</h3>
+    {% include "museum/includes/exhibition_cards.html" with exhibitions=past_exhibitions empty_text="Aucune exposition terminée." %}
+  </div>
+</section>

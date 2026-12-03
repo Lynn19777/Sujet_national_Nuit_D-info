@@ -1,0 +1,23 @@
+<section id="recherche" class="section-block section-search" aria-labelledby="titre-recherche">
+  <div class="wrap">
+    <h2 id="titre-recherche">Résultats pour « {{ query }} »</h2>
+    <p role="status">{{ results|length }} réussite{{ results|length|pluralize }} trouvée{{ results|length|pluralize }}.</p>
+    {% if results %}
+      <ul class="result-list">
+        {% for exhibit in results %}
+          <li class="theme-{{ exhibit.room.theme }}">
+            <span class="result-icon" aria-hidden="true">{{ exhibit.icon }}</span>
+            <div>
+              <a href="#reussite-{{ exhibit.slug }}">{{ exhibit.title }}</a>
+              <span class="small">{{ exhibit.year }} · {{ exhibit.room.name }} · {{ exhibit.get_memory_display }}</span>
+              <p>{{ exhibit.summary }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Aucune réussite ne correspond. Essayez « Mars », « plastique », « Lépine » ou « Nobel ».</p>
+    {% endif %}
+    <p><a href="{% url 'museum:home' %}#accueil">Effacer la recherche</a></p>
+  </div>
+</section>

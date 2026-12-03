@@ -1,0 +1,30 @@
+<section id="accueil" class="hero" aria-labelledby="titre-accueil">
+  <div class="wrap hero-inner">
+    <p class="kicker">Nuit de l'Info 2026 · 20e édition</p>
+    <h1 id="titre-accueil">Le musée des réussites de l'Humanité</h1>
+    <p class="lead">
+      En tapant n'importe quoi dans le prompt d'une obscure IA, des Nuitudiants ont été projetés en 2046.
+      Ils en ont rapporté le souvenir des inventions, découvertes et aventures humaines de 2006 à 2046.
+      Ce musée les expose, toutes sur cette page, avant que ces souvenirs ne s'effacent.
+    </p>
+    <p class="hero-actions">
+      <a class="button button-primary" href="#visites">Suivre une visite guidée</a>
+      <a class="button" href="#frise">Parcourir la frise 2006–2046</a>
+    </p>
+    <ul class="stats" aria-label="Le musée en chiffres">
+      <li><strong>{{ count_total }}</strong> réussites exposées</li>
+      <li><strong>{{ count_history }}</strong> faits historiques</li>
+      <li><strong>{{ count_future }}</strong> souvenirs du futur</li>
+      <li><strong>{{ rooms|length }}</strong> salles thématiques</li>
+    </ul>
+
+    <aside class="memo hero-memo" aria-label="Le mot du guide">
+      <div class="memo-avatar" aria-hidden="true">🤖</div>
+      <p>
+        « Je suis Mémo, votre guide temporel. Mes souvenirs du futur s'effacent pendant la nuit et auront disparu à 8 h 01 :
+        les illustrations des pièces venues de 2046 pâlissent peu à peu. Raviver un souvenir, ou couper l'effet dans les
+        préférences d'affichage, c'est possible à tout moment. Les textes, eux, restent toujours lisibles. »
+      </p>
+    </aside>
+  </div>
+</section>
