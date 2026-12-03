@@ -8,6 +8,7 @@ from .models import (
     GuidedTour,
     Room,
     TourStop,
+    YearChronicle,
 )
 
 admin.site.site_header = "Musée des réussites de l'Humanité — administration"
@@ -61,6 +62,24 @@ class GuidedTourAdmin(admin.ModelAdmin):
     list_display = ["title", "audience", "duration_minutes", "order"]
     prepopulated_fields = {"slug": ["title"]}
     inlines = [TourStopInline]
+
+
+@admin.register(YearChronicle)
+class YearChronicleAdmin(admin.ModelAdmin):
+    list_display = ["year", "edition_label", "night_subject", "participants"]
+    search_fields = ["context", "outlook", "night_subject", "night_note"]
+    fieldsets = [
+        ("L'année", {"fields": ["year", "context", "outlook"]}),
+        (
+            "La Nuit de l'Info cette année-là",
+            {"fields": ["night_subject", "night_partner", "night_dates", "night_icon", "night_note",
+                        "participants", "teams", "sites", "schools", "challenges"]},
+        ),
+    ]
+
+    @admin.display(description="édition")
+    def edition_label(self, obj):
+        return obj.edition_label
 
 
 @admin.register(GuestbookEntry)

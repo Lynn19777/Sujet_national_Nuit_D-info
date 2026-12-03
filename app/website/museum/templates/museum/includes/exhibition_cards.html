@@ -1,28 +1,26 @@
 {% if exhibitions %}
-  <div class="grid grid-wide">
+  <div class="posters">
     {% for exhibition in exhibitions %}
-      <article id="exposition-{{ exhibition.slug }}" class="card exhibition-card" aria-labelledby="titre-exposition-{{ exhibition.slug }}">
-        <div class="card-body">
-          <p class="badges">
-            <span class="badge badge-{{ exhibition.kind }}">{{ exhibition.get_kind_display }}</span>
-            <span class="badge badge-status-{{ exhibition.status }}">{{ exhibition.status_label }}</span>
-          </p>
-          <h4 class="card-title" id="titre-exposition-{{ exhibition.slug }}">{{ exhibition.title }}</h4>
-          <p>{{ exhibition.summary }}</p>
-          {% include "museum/includes/exhibition_dates.html" %}
-          <details class="more">
-            <summary>Voir les {{ exhibition.exhibits.all|length }} pièces<span class="visually-hidden"> de l'exposition {{ exhibition.title }}</span></summary>
-            {{ exhibition.description|linebreaks }}
-            <ul class="piece-list">
-              {% for exhibit in exhibition.exhibits.all %}
-                <li><span aria-hidden="true">{{ exhibit.icon }}</span> <a href="#reussite-{{ exhibit.slug }}">{{ exhibit.title }}</a> <span class="small">({{ exhibit.year }})</span></li>
-              {% endfor %}
-            </ul>
-          </details>
-        </div>
+      <article id="exposition-{{ exhibition.slug }}" class="poster poster-{{ exhibition.status }} poster-{{ exhibition.kind }}" aria-labelledby="titre-exposition-{{ exhibition.slug }}">
+        <span class="poster-tape" aria-hidden="true"></span>
+        <p class="poster-stamp">{{ exhibition.status_label }}</p>
+        <p class="poster-kind">{{ exhibition.get_kind_display }}</p>
+        <h4 class="poster-title" id="titre-exposition-{{ exhibition.slug }}">{{ exhibition.title }}</h4>
+        <p class="poster-summary">{{ exhibition.summary }}</p>
+        {% include "museum/includes/exhibition_dates.html" %}
+        <p class="poster-icons" aria-hidden="true">{% for exhibit in exhibition.exhibits.all %}{{ exhibit.icon }}{% endfor %}</p>
+        <details class="more">
+          <summary>Voir les {{ exhibition.exhibits.all|length }} pièces<span class="visually-hidden"> de l'exposition {{ exhibition.title }}</span></summary>
+          {{ exhibition.description|linebreaks }}
+          <ul class="piece-list">
+            {% for exhibit in exhibition.exhibits.all %}
+              <li><span aria-hidden="true">{{ exhibit.icon }}</span> <a href="#reussite-{{ exhibit.slug }}">{{ exhibit.title }}</a> <span class="small">({{ exhibit.year }})</span></li>
+            {% endfor %}
+          </ul>
+        </details>
       </article>
     {% endfor %}
   </div>
 {% else %}
-  <p>{{ empty_text }}</p>
+  <p class="poster-empty">{{ empty_text }}</p>
 {% endif %}

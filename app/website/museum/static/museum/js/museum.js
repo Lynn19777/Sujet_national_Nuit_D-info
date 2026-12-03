@@ -73,17 +73,19 @@
 
   revived.forEach(markRevived);
 
-  document.querySelectorAll("[data-revive]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var slug = button.getAttribute("data-revive");
-      if (revived.indexOf(slug) === -1) {
-        revived.push(slug);
-        writeStore("musee-souvenirs-ravives", revived);
-      }
-      markRevived(slug);
-      announce("Souvenir ravivé : il ne s'effacera plus.");
-    });
+  // Délégation : les boutons insérés plus tard (cartels de la galerie) fonctionnent aussi.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-revive]");
+    if (!button) return;
+    var slug = button.getAttribute("data-revive");
+    if (revived.indexOf(slug) === -1) {
+      revived.push(slug);
+      writeStore("musee-souvenirs-ravives", revived);
+    }
+    markRevived(slug);
+    announce("Souvenir ravivé : il ne s'effacera plus.");
   });
+  document.addEventListener("museum:content", function () { revived.forEach(markRevived); });
 
   function formatTime(date) {
     return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })
@@ -109,15 +111,68 @@
       status = "ils s'effacent peu à peu, jusqu'à " + formatTime(end) + ".";
     }
 
+    // Le compte à rebours bouge chaque seconde, mais l'effacement ne change que d'un pour cent toutes
+    // les neuf minutes environ : on ne touche à la page entière que lorsque la valeur change vraiment.
     var percent = Math.round(remaining * 100);
-    bar.querySelector("[data-memory-percent]").textContent = percent + " %";
-    bar.querySelector("[data-memory-status]").textContent = status;
-    bar.querySelector("[data-memory-progress]").value = percent;
-    root.style.setProperty("--memory", remaining.toFixed(3));
+    if (percent !== lastPercent) {
+      lastPercent = percent;
+      bar.querySelector("[data-memory-percent]").textContent = percent + " %";
+      bar.querySelector("[data-memory-status]").textContent = status;
+      bar.querySelector("[data-memory-progress]").value = percent;
+      root.style.setProperty("--memory", (percent / 100).toFixed(2));
+    }
+    updateClocks(start, end, now);
+  }
+  var lastPercent = null;
+
+  // Compte à rebours façon « craie », comme sur le site de la Nuit de l'Info : 04h26min22.
+  var since = bar && bar.querySelector("[data-night-elapsed]");
+  var until = bar && bar.querySelector("[data-night-remaining]");
+  var sinceLabel = bar && bar.querySelector("[data-night-since]");
+  var untilLabel = bar && bar.querySelector("[data-night-until]");
+
+  function chalk(element, milliseconds) {
+    var total = Math.max(0, Math.floor(milliseconds / 1000));
+    var parts = [
+      [Math.floor(total / 3600), "h"],
+      [Math.floor(total / 60) % 60, "min"],
+      [total % 60, ""]
+    ];
+    var nodes = [];
+    parts.forEach(function (part) {
+      nodes.push(document.createTextNode(String(part[0]).padStart(2, "0")));
+      if (part[1]) {
+        var unit = document.createElement("span");
+        unit.className = "u";
+        unit.textContent = part[1];
+        nodes.push(unit);
+      }
+    });
+    element.replaceChildren.apply(element, nodes);
+  }
+
+  function updateClocks(start, end, now) {
+    if (!since || !until) return;
+    if (now < start) {
+      sinceLabel.textContent = "La Nuit commence dans";
+      chalk(since, start - now);
+      untilLabel.textContent = "Elle durera";
+      chalk(until, end - start);
+    } else if (now < end) {
+      sinceLabel.textContent = "La Nuit a commencé depuis";
+      chalk(since, now - start);
+      untilLabel.textContent = "Plus que";
+      chalk(until, end - now);
+    } else {
+      sinceLabel.textContent = "La Nuit a duré";
+      chalk(since, end - start);
+      untilLabel.textContent = "Terminée depuis";
+      chalk(until, now - end);
+    }
   }
 
   updateMemory();
-  window.setInterval(updateMemory, 30000);
+  window.setInterval(updateMemory, 1000);
 
   // ---------- Audioguide (synthèse vocale du navigateur) ----------
   var speakButtons = document.querySelectorAll("[data-speak]");
@@ -187,6 +242,11 @@
       opened = true;
     }
     if (opened) target.scrollIntoView();
+    // Le focus clavier suit le saut : on reprend la lecture là où le lien a mené.
+    if (target !== document.activeElement && !target.contains(document.activeElement)) {
+      if (!target.matches("a, button, input, select, textarea, summary, [tabindex]")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
   }
 
   window.addEventListener("hashchange", revealTarget);
@@ -200,8 +260,12 @@
   // ---------- Menu : signaler la section en cours de lecture ----------
   var spyLinks = document.querySelectorAll("[data-spy]");
   if ("IntersectionObserver" in window && spyLinks.length) {
+    // Chaque section a deux liens : le menu du haut et le point à droite de l'écran.
     var linkFor = {};
-    spyLinks.forEach(function (link) { linkFor[link.getAttribute("data-spy")] = link; });
+    spyLinks.forEach(function (link) {
+      var id = link.getAttribute("data-spy");
+      (linkFor[id] = linkFor[id] || []).push(link);
+    });
 
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -210,11 +274,10 @@
           link.classList.remove("is-active");
           link.removeAttribute("aria-current");
         });
-        var active = linkFor[entry.target.id];
-        if (active) {
-          active.classList.add("is-active");
-          active.setAttribute("aria-current", "location");
-        }
+        (linkFor[entry.target.id] || []).forEach(function (link) {
+          link.classList.add("is-active");
+          if (!link.closest("[aria-hidden]")) link.setAttribute("aria-current", "location");
+        });
       });
     }, { rootMargin: "-35% 0px -60% 0px" });
 

@@ -35,10 +35,14 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
     "museum",
 ]
 
 MIDDLEWARE = [
+    # Compression : la page unique (39 tableaux en SVG) pèse plusieurs fois moins une fois compressée.
+    # Le jeton CSRF est masqué différemment à chaque réponse, ce qui protège de l'attaque BREACH.
+    "django.middleware.gzip.GZipMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

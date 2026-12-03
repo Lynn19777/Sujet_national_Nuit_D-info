@@ -11,7 +11,7 @@ haut de l'écran, mène à chaque section par une ancre.
 | Demandé par le sujet | Section |
 | --- | --- |
 | Salles thématiques | `#salles` : six salles (Cosmos, Vivant, Planète, Numérique, Vivre ensemble, Cabinet des curiosités) ; chaque pièce se déplie avec « En savoir plus » |
-| Inventions de 2006 à 2046 | `#frise` : 37 réussites année par année, filtrables par nature, origine et salle |
+| Inventions de 2006 à 2046 | `#frise` : la **Galerie du Temps**, un couloir de musée en 3D. Chaque année est un tableau génératif accroché aux murs ; on clique pour avancer sous la verrière. Survolé, un tableau se décolle du mur ; cliqué, il vient remplir l'écran et ouvre son cartel : ce qui se passait cette année-là, ses réussites, **la Nuit de l'Info de l'année** (édition, sujet, participants, équipes, sites, défis, source officielle) et ce qu'on pouvait en attendre. Une faille temporelle sépare l'histoire vérifiée de l'aile des souvenirs du futur. Vue liste disponible (et utilisée sans JavaScript). |
 | Visites guidées | `#visites` : trois visites commentées par Mémo, chaque commentaire lisible à voix haute |
 | Expositions permanentes ou éphémères | `#expositions` : statut calculé selon l'heure (dont une exposition qui ne dure que la Nuit) |
 | Collections insolites | `#collections` : hasards heureux, trouvailles du concours Lépine, petits objets aux grands effets |
@@ -35,7 +35,8 @@ python -m venv .venv
 ```
 
 Puis ouvrir http://127.0.0.1:8000/. La commande `migrate` crée la base SQLite **et charge tout le contenu
-du musée** (migration `museum/migrations/0002_seed_content.py`, données dans `museum/seed.py`).
+du musée** (migration `museum/migrations/0002_seed_content.py`, données dans `museum/seed.py` ; chroniques
+annuelles et historique de la Nuit de l'Info : migration `0004_seed_chronicles.py`, données dans `museum/chronicles.py`).
 
 Sous macOS ou Linux, remplacer `.\.venv\Scripts\python.exe` par `.venv/bin/python`.
 
@@ -57,20 +58,49 @@ Pour gérer le contenu depuis `/admin/` :
 app/website/
 ├── config/                       réglages, routes racine
 ├── museum/
-│   ├── models.py                 salles, réussites, collections, expositions, visites, livre d'or
+│   ├── models.py                 salles, réussites, collections, expositions, visites, livre d'or, chroniques annuelles
 │   ├── views.py                  la vue unique de la page d'accueil
 │   ├── seed.py                   contenu du musée (chargé par migration)
+│   ├── chronicles.py             contexte de chaque année et historique de la Nuit de l'Info (chargés par migration)
+│   ├── paintings.py              tableaux génératifs (SVG)
 │   ├── templates/museum/
 │   │   ├── base.html             en-tête, menu des sections, pied de page
 │   │   ├── landing.html          la page unique, qui assemble les sections
 │   │   ├── sections/             un gabarit par section (salles, frise, visites…)
-│   │   └── includes/             fiche d'une réussite, cartes d'exposition
-│   ├── static/museum/            une feuille de style, deux petits scripts, un favicon
+│   │   └── includes/             fiche d'une réussite, cartes d'exposition, tableau et décor de la galerie
+│   ├── static/museum/            feuilles de style (site, galerie), scripts (site, galerie, préférences), favicon
 │   └── tests.py
 └── requirements.txt
 ```
 
 ## Choix techniques
+
+- **Galerie du Temps** (`templates/museum/sections/frise.html`, `static/museum/css/gallery.css`, `static/museum/js/gallery.js`) :
+  couloir construit en CSS 3D (murs, sol de marbre, verrière en berceau de 5 lames, arcs à clé de voûte gravée).
+  La caméra avance d'une travée par clic, flèche du clavier ou bouton. Seules la travée courante et les trois
+  suivantes sont dessinées (les plus lointaines en couleurs unies), une brume ferme le couloir, et la scène
+  s'endort hors de l'écran.
+- **Décrocher un tableau** : le navigateur ne sait pas viser un plan vu presque de profil, donc le survol est
+  calculé en script à partir du rectangle à l'écran de chaque tableau et de son empreinte au mur. Le tableau
+  survolé se décolle du mur ; au clic, il vole jusqu'à la caméra (une même liste de transformations 3D entre
+  les trois états, animée par la carte graphique), puis son cadre passe en douceur dans un `<dialog>` plein
+  écran (technique FLIP). Tant que le cartel est ouvert, le couloir est **déchargé** (`visibility: hidden`) ;
+  il est rechargé à la sortie, derrière le fond encore opaque, avant que le tableau ne regagne son mur.
+  Échap, le bouton « Raccrocher » ou un clic sur le fond referment le cartel ; « Année précédente / suivante »
+  change de tableau sans quitter le cartel.
+- **Chroniques annuelles** (`museum/chronicles.py`, modèle `YearChronicle`) : pour chaque année, le contexte
+  et ce qu'on pouvait en attendre ; pour chaque Nuit de l'Info depuis 2007, les chiffres des
+  archives officielles, `https://www.nuitdelinfo.com/archives/<année>` (dates, sujet, partenaire, participants,
+  équipes, sites, défis). Chaque édition a son tableau, même sans réussite exposée cette année-là, et un
+  histogramme commun des participants (un seul `<template>` partagé) situe l'édition dans l'histoire de la Nuit.
+- **Tableaux génératifs** (`museum/paintings.py`) : un SVG unique par année, composé selon la salle dominante
+  (nocturne cosmique, étude organique, paysage, composition néo-plastique, ronde, surréalisme) et tiré d'un
+  générateur initialisé par l'année, donc identique à chaque visite. Les années du futur ont des aurores et se brouillent.
+  Les années de Nuit de l'Info sans pièce exposée deviennent un « Nocturne » : une école dont le nombre de fenêtres
+  allumées suit le nombre de participants. Les SVG sont mis en cache en mémoire.
+- **Poids de la page** : compression gzip (`GZipMiddleware`), environ 100 Ko transférés pour toute la page.
+- **Identité visuelle** inspirée du site de la Nuit de l'Info : barre turquoise de compte à rebours « craie »,
+  bleu nuit et jaune lune, titres en capitales à deux graisses, chemins pointillés entre les sections.
 
 - **Une seule page** : rendue côté serveur ; les fiches détaillées et les visites se déplient sur place
   (`<details>`), sans JavaScript. Le script ouvre automatiquement le bloc visé par une ancre et signale la section

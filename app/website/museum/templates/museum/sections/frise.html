@@ -1,44 +1,281 @@
-<section id="frise" class="section-block section-alt" aria-labelledby="titre-frise">
+{% load humanize %}<section id="frise" class="section-block section-gallery" data-frise data-view="gallery" aria-labelledby="titre-frise">
   <div class="wrap">
-    <h2 id="titre-frise">La frise 2006–2046</h2>
-    <p class="lead">Quarante ans de réussites, année par année. Jusqu'en 2026, l'histoire vérifiée ; au-delà, les souvenirs du futur.</p>
+    <header class="section-head">
+      <p class="section-kicker"><span class="kicker-index">Aile 01</span> La Galerie du Temps</p>
+      <h2 id="titre-frise"><span class="hl">La frise</span> 2006 ⟶ 2046</h2>
+      <p class="lead">Chaque année est un tableau, de la première Nuit de l'Info en 2007 jusqu'en 2046. Avancez sous la verrière ; survolez une toile, elle se décolle du mur ; cliquez, elle vient à vous avec son cartel : ce qui se passait cette année-là, la Nuit de l'Info du moment, et ce qui allait suivre. Au bout du couloir : une faille temporelle, et l'aile des souvenirs du futur.</p>
+    </header>
 
-    <form class="filters" method="get" action="#frise" aria-label="Filtrer la frise">
-      <div class="field">
-        <label for="filtre-nature">Nature</label>
-        <select id="filtre-nature" name="nature">
-          <option value="">Toutes</option>
-          {% for value, label in memories %}
-            <option value="{{ value }}"{% if selected.nature == value %} selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtre-origine">Origine</label>
-        <select id="filtre-origine" name="origine">
-          <option value="">Toutes</option>
-          {% for value, label in origins %}
-            <option value="{{ value }}"{% if selected.origine == value %} selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label for="filtre-salle">Salle</label>
-        <select id="filtre-salle" name="salle">
-          <option value="">Toutes</option>
-          {% for room in rooms %}
-            <option value="{{ room.slug }}"{% if selected.salle == room.slug %} selected{% endif %}>{{ room.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field field-actions">
-        <button type="submit" class="button button-primary">Filtrer</button>
-        {% if is_filtered %}<a href="{% url 'museum:home' %}#frise">Tout afficher</a>{% endif %}
-      </div>
-    </form>
+    <div class="frise-tools">
+      <form class="filters" method="get" action="#frise" aria-label="Filtrer la frise">
+        <div class="field">
+          <label for="filtre-nature">Nature</label>
+          <select id="filtre-nature" name="nature">
+            <option value="">Toutes</option>
+            {% for value, label in memories %}
+              <option value="{{ value }}"{% if selected.nature == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="filtre-origine">Origine</label>
+          <select id="filtre-origine" name="origine">
+            <option value="">Toutes</option>
+            {% for value, label in origins %}
+              <option value="{{ value }}"{% if selected.origine == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="filtre-salle">Salle</label>
+          <select id="filtre-salle" name="salle">
+            <option value="">Toutes</option>
+            {% for room in rooms %}
+              <option value="{{ room.slug }}"{% if selected.salle == room.slug %} selected{% endif %}>{{ room.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field field-actions">
+          <button type="submit" class="button button-primary">Accrocher</button>
+          {% if is_filtered %}<a href="{% url 'museum:home' %}#frise">Tout raccrocher</a>{% endif %}
+        </div>
+      </form>
+      <p class="js-only view-switch"><button type="button" class="button button-ghost" data-view-toggle aria-pressed="false">Voir la frise en liste</button></p>
+    </div>
 
-    <p role="status">{{ timeline_count }} réussite{{ timeline_count|pluralize }} sur la frise.</p>
+    <p class="filters-status" role="status">{{ timeline_count }} réussite{{ timeline_count|pluralize }} · {{ years|length }} tableau{{ years|length|pluralize:"x" }} accroché{{ years|length|pluralize }}.</p>
+  </div>
 
+  {% if years %}
+    <div class="gallery js-only" data-gallery>
+      <div class="gallery-frame" data-gallery-frame>
+        <div class="gallery-viewport" data-gallery-viewport tabindex="0" role="group" aria-roledescription="galerie en 3D" aria-label="Galerie du Temps. Flèche haut pour avancer, flèche bas pour reculer, Tab pour passer d'un tableau à l'autre, Entrée pour ouvrir un tableau.">
+          <div class="gallery-head" data-gallery-head>
+            <div class="gallery-world" data-gallery-world>
+
+              <div class="bay bay-entrance" data-bay="-1" data-kind="entrance" data-label="Hall d'entrée">
+                {% include "museum/includes/gallery_shell.html" with keystone="MMVI" %}
+                <div class="gallery-banner" aria-hidden="true"><span>La Galerie du Temps</span><small>2006 ⟶ 2046</small></div>
+                <div class="wall-panel wall-panel-left" aria-hidden="true">
+                  <p class="panel-kicker">Aile de l'histoire vérifiée</p>
+                  <p class="panel-title">2006 ⟶ 2026</p>
+                  <p>Des faits réels, des découvertes vérifiées, des nuits blanches bien réelles.</p>
+                </div>
+                <div class="wall-panel wall-panel-right" aria-hidden="true">
+                  <p class="panel-kicker">Puis la faille…</p>
+                  <p class="panel-title">2027 ⟶ 2046</p>
+                  <p>Les souvenirs du futur. Ils pâlissent jusqu'à 8 h 01 : visitez-les vite.</p>
+                </div>
+              </div>
+
+              {% for bay in bays %}
+                <div class="bay{% if bay.future %} is-future{% endif %}{% if bay.portal %} bay-portal{% endif %}" data-bay="{{ bay.index }}" data-kind="{% if bay.portal %}portal{% else %}bay{% endif %}" data-label="{% if bay.portal %}Faille temporelle : décembre 2026{% else %}Travée {{ forloop.counter }} : {{ bay.label }}{% endif %}">
+                  {% include "museum/includes/gallery_shell.html" with keystone=bay.label %}
+                  {% if bay.portal %}
+                    <div class="portal-ring" aria-hidden="true"><span></span></div>
+                    <div class="portal-floor" aria-hidden="true"></div>
+                    <div class="wall-panel wall-panel-left" aria-hidden="true">
+                      <p class="panel-kicker">Décembre 2026</p>
+                      <p class="panel-title">Fin de l'histoire vérifiée</p>
+                      <p>Un prompt tapé au hasard, une faille s'ouvre. Ce qui suit n'est pas encore arrivé.</p>
+                    </div>
+                    <div class="wall-panel wall-panel-right" aria-hidden="true">
+                      <p class="panel-kicker">Attention</p>
+                      <p class="panel-title">Souvenirs du futur</p>
+                      <p>Fictions rapportées de 2046. Elles s'effacent au lever du jour.</p>
+                    </div>
+                  {% else %}
+                    {% include "museum/includes/gallery_painting.html" with group=bay.left side="left" %}
+                    {% if bay.right %}
+                      {% include "museum/includes/gallery_painting.html" with group=bay.right side="right" %}
+                    {% else %}
+                      <div class="wall-panel wall-panel-right" aria-hidden="true">
+                        <p class="panel-kicker">Cimaise libre</p>
+                        <p class="panel-title">Réservée</p>
+                        <p>Ce mur attend la prochaine réussite de l'Humanité. Peut-être la vôtre ?</p>
+                      </div>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              {% endfor %}
+
+              <div class="bay bay-end is-future" data-bay="{{ bays|length }}" data-kind="end" data-label="L'aube de 2046">
+                {% include "museum/includes/gallery_shell.html" with keystone="MMXLVI" %}
+                <div class="end-wall" aria-hidden="true">
+                  <div class="end-window"><span class="end-sun"></span></div>
+                  <p class="end-caption">MMXLVI · Le jour se lève</p>
+                </div>
+              </div>
+
+              <div class="gallery-fog" data-gallery-fog data-ahead="past" aria-hidden="true"></div>
+
+            </div>
+          </div>
+          <div class="gallery-overlay" aria-hidden="true">
+            <span class="walk-hint" data-walk-hint>Cliquez pour avancer · survolez un tableau pour le décrocher</span>
+          </div>
+        </div>
+        <div class="gallery-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="gallery-controls wrap">
+        <button type="button" class="button button-ghost" data-gallery-prev>⟵ Reculer</button>
+        <div class="gallery-readout">
+          <p class="gallery-status" data-gallery-status aria-live="polite">Hall d'entrée</p>
+          <div class="gallery-progress" aria-hidden="true"><span data-gallery-progress></span></div>
+        </div>
+        <button type="button" class="button button-primary" data-gallery-next>Avancer ⟶</button>
+      </div>
+
+      <nav class="gallery-rail wrap" aria-label="Aller directement à un tableau">
+        <ol>
+          {% for group in years %}
+            {% if group.now_marker %}<li class="rail-gap" aria-hidden="true"><span>faille</span></li>{% endif %}
+            <li><button type="button" class="{% if group.is_future %}is-future{% endif %}" data-goto-year="{{ group.year }}" aria-label="Tableau {{ group.year }}">{{ group.year }}</button></li>
+          {% endfor %}
+        </ol>
+      </nav>
+
+      <dialog class="cartel-dialog" data-cartel aria-labelledby="cartel-heading">
+        <div class="cartel-bg" data-cartel-bg aria-hidden="true"></div>
+        <div class="cartel-layout">
+          <figure class="cartel-figure">
+            <div class="cartel-spot" aria-hidden="true"></div>
+            <div class="painting-frame painting-frame-large" data-cartel-frame>
+              <span class="painting-canvas" data-cartel-canvas></span>
+            </div>
+            <figcaption class="painting-plaque painting-plaque-large" data-cartel-plaque></figcaption>
+          </figure>
+          <section class="cartel-panel" aria-label="Cartel du tableau">
+            <nav class="cartel-tabs" aria-label="Parties du cartel">
+              <button type="button" data-cartel-jump="cartel-annee">L'année</button>
+              <button type="button" data-cartel-jump="cartel-reussites">Les réussites</button>
+              <button type="button" data-cartel-jump="cartel-nuit">La Nuit de l'Info</button>
+              <button type="button" data-cartel-jump="cartel-suite">Et ensuite ?</button>
+            </nav>
+            <div class="cartel-text" data-cartel-text tabindex="-1"></div>
+            <div class="cartel-nav">
+              <button type="button" class="button button-ghost" data-cartel-prev>⟵ <span>Année précédente</span></button>
+              <button type="button" class="button button-primary" data-cartel-close>Raccrocher le tableau</button>
+              <button type="button" class="button button-ghost" data-cartel-next><span>Année suivante</span> ⟶</button>
+            </div>
+          </section>
+        </div>
+      </dialog>
+
+      {% if night_chart %}
+        {# Un seul histogramme pour tous les cartels : gallery.js le place et met l'année en jaune. #}
+        <template id="night-chart">
+          <figure class="night-chart">
+            <svg viewBox="0 0 228 74" role="img" aria-label="Nombre de participants à chaque Nuit de l'Info, de 2007 à 2025 ; l'édition du tableau est en jaune.">
+              {% for bar in night_chart %}
+                <rect x="{{ bar.x }}" y="{{ bar.y }}" width="9" height="{{ bar.height }}" rx="1.5" data-year="{{ bar.year }}"><title>{{ bar.year }} : {{ bar.participants|intcomma }} participants</title></rect>
+              {% endfor %}
+              <text x="0" y="73" class="chart-axis">2007</text>
+              <text x="225" y="73" text-anchor="end" class="chart-axis">2025</text>
+            </svg>
+            <figcaption>Participants à chaque édition, de 2007 à 2025</figcaption>
+          </figure>
+        </template>
+      {% endif %}
+
+      {% for group in years %}
+        <template id="cartel-{{ group.year }}">
+          {% with chronicle=group.chronicle %}
+            <header class="cartel-header">
+              <p class="cartel-kicker">Tableau n° {{ group.number }} · {% if group.is_future %}Aile des souvenirs du futur{% else %}Aile de l'histoire vérifiée{% endif %}</p>
+              <h3 class="cartel-year" id="cartel-heading">{{ group.year }}</h3>
+              <p class="cartel-title"><em>{{ group.painting.title }}</em></p>
+              <p class="cartel-technique">{{ group.painting.style }} · huile numérique sur toile</p>
+            </header>
+            {% if group.is_future %}
+              <p class="notice-inline"><strong>Souvenir du futur :</strong> ce tableau a été peint de mémoire, au retour de 2046. Tout ce qu'il raconte est une fiction, imaginée pour inspirer.</p>
+            {% endif %}
+
+            {% if chronicle %}
+              <section class="cartel-section" id="cartel-annee" aria-labelledby="cartel-annee-titre">
+                <h4 id="cartel-annee-titre">{% if group.is_future %}Ce que racontent les souvenirs de {{ group.year }}{% else %}Ce qui se passait en {{ group.year }}{% endif %}</h4>
+                <p>{{ chronicle.context }}</p>
+              </section>
+            {% endif %}
+
+            {% if group.exhibits %}
+              <section class="cartel-section" id="cartel-reussites" aria-labelledby="cartel-reussites-titre">
+                <h4 id="cartel-reussites-titre">{{ group.exhibits|length }} réussite{{ group.exhibits|length|pluralize }} sur la toile</h4>
+                {% for exhibit in group.exhibits %}
+                  <details class="cartel-piece theme-{{ exhibit.room.theme }}"{% if forloop.first %} open{% endif %}>
+                    <summary>
+                      <span class="cartel-icon" aria-hidden="true">{{ exhibit.icon }}</span>
+                      <span class="cartel-piece-title">{{ exhibit.title }}</span>
+                    </summary>
+                    <p class="badges">
+                      <span class="badge badge-{{ exhibit.memory }}">{{ exhibit.get_memory_display }}</span>
+                      <span class="badge">{{ exhibit.get_origin_display }}</span>
+                      <span class="badge">{{ exhibit.room.name }}</span>
+                    </p>
+                    <p class="cartel-summary">{{ exhibit.summary }}</p>
+                    <dl class="facts-compact">
+                      <div><dt>Qui ?</dt><dd>{{ exhibit.who }}</dd></div>
+                      {% if exhibit.place %}<div><dt>Où ?</dt><dd>{{ exhibit.place }}</dd></div>{% endif %}
+                    </dl>
+                    {{ exhibit.description|linebreaks }}
+                    <p><strong>Ce que ça a changé :</strong> {{ exhibit.impact }}</p>
+                    <p><a href="#reussite-{{ exhibit.slug }}" data-cartel-leave>Retrouver la pièce dans la {{ exhibit.room.name }} ⟶</a></p>
+                  </details>
+                {% endfor %}
+              </section>
+            {% endif %}
+
+            {% if chronicle and chronicle.edition %}
+              <section class="cartel-section cartel-night" id="cartel-nuit" aria-labelledby="cartel-nuit-titre">
+                <h4 id="cartel-nuit-titre"><span aria-hidden="true">🌙</span> La Nuit de l'Info en {{ group.year }}</h4>
+                {% if chronicle.has_night_record %}
+                  <p class="night-edition"><span class="night-badge">{{ chronicle.edition_label }}</span> {{ chronicle.night_dates }}</p>
+                  <blockquote class="night-subject">
+                    <p>« {{ chronicle.night_subject }} »</p>
+                    {% if chronicle.night_partner %}<footer>Sujet lié à {{ chronicle.night_partner }}</footer>{% endif %}
+                  </blockquote>
+                  {% if chronicle.participants %}
+                    <ul class="night-figures" aria-label="La Nuit de l'Info {{ group.year }} en chiffres">
+                      <li><strong>{{ chronicle.participants|intcomma }}</strong> <span>participants</span></li>
+                      {% if chronicle.teams %}<li><strong>{{ chronicle.teams|intcomma }}</strong> <span>équipes</span></li>{% endif %}
+                      {% if chronicle.sites %}<li><strong>{{ chronicle.sites }}</strong> <span>sites</span></li>{% endif %}
+                      {% if chronicle.schools %}<li><strong>{{ chronicle.schools }}</strong> <span>écoles</span></li>{% endif %}
+                      {% if chronicle.challenges %}<li><strong>{{ chronicle.challenges }}</strong> <span>défis</span></li>{% endif %}
+                    </ul>
+                  {% endif %}
+                  {% if chronicle.night_note %}<p>{{ chronicle.night_note }}</p>{% endif %}
+                  {% if chronicle.participants and night_chart %}
+                    <div data-night-chart-slot></div>
+                  {% endif %}
+                  {% if group.year == 2026 %}
+                    <p class="cartel-source">Source : <a href="https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf" rel="noopener">sujet national 2026</a>.</p>
+                  {% else %}
+                    <p class="cartel-source">Sujet, dates et chiffres : <a href="https://www.nuitdelinfo.com/archives/{{ group.year }}" rel="noopener">archives officielles de la Nuit de l'Info</a>.</p>
+                  {% endif %}
+                {% elif group.is_future %}
+                  <p>Ce sera la <strong>{{ chronicle.edition_label }}</strong>, si elle continue chaque année comme depuis 2007. Son sujet, comme toujours, restera secret jusqu'au coucher du soleil.</p>
+                {% endif %}
+              </section>
+            {% endif %}
+
+            {% if chronicle %}
+              <section class="cartel-section" id="cartel-suite" aria-labelledby="cartel-suite-titre">
+                <h4 id="cartel-suite-titre">{% if group.is_future %}Ce qui est attendu ensuite{% else %}Ce qui allait suivre{% endif %}</h4>
+                <p>{{ chronicle.outlook }}</p>
+              </section>
+            {% endif %}
+
+            {% if group.is_future %}
+              <p class="cartel-revive"><button type="button" class="button" data-revive="annee-{{ group.year }}">Raviver ce tableau</button></p>
+            {% endif %}
+          {% endwith %}
+        </template>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="wrap timeline-list" data-timeline-list>
     {% if years %}
       <ol class="timeline">
         {% for group in years %}
@@ -49,7 +286,13 @@
           {% endif %}
           <li class="timeline-year{% if group.is_future %} is-future{% endif %}">
             <h3 class="timeline-label">{{ group.year }}</h3>
-            <ul class="timeline-items">
+            {% if group.chronicle %}
+              <p class="timeline-context">{{ group.chronicle.context }}</p>
+              {% if group.chronicle.has_night_record %}
+                <p class="timeline-night"><span aria-hidden="true">🌙</span> <strong>{{ group.chronicle.edition_label }}</strong> : « {{ group.chronicle.night_subject }} »{% if group.chronicle.participants %} · {{ group.chronicle.participants|intcomma }} participants{% endif %}.</p>
+              {% endif %}
+            {% endif %}
+            {% if group.exhibits %}<ul class="timeline-items">
               {% for exhibit in group.exhibits %}
                 <li class="timeline-item theme-{{ exhibit.room.theme }}">
                   <span class="timeline-icon{% if exhibit.is_future %} memory-fade{% endif %}" aria-hidden="true"{% if exhibit.is_future %} data-memory="{{ exhibit.slug }}"{% endif %}>{{ exhibit.icon }}</span>
@@ -64,7 +307,7 @@
                   </div>
                 </li>
               {% endfor %}
-            </ul>
+            </ul>{% endif %}
           </li>
         {% endfor %}
       </ol>

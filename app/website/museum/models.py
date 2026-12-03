@@ -247,3 +247,59 @@ class GuestbookEntry(models.Model):
     @property
     def display_name(self):
         return self.name or "Anonyme du futur"
+
+
+FIRST_NIGHT = 2007  # première Nuit de l'Info : 6-7 décembre 2007
+PRESENT_YEAR = 2026  # l'année d'où partent les Nuitudiants
+
+
+class YearChronicle(models.Model):
+    """
+    La chronique d'une année, lue au dos de son tableau dans la Galerie du Temps :
+    ce qui se passait, ce qui allait suivre, et la Nuit de l'Info de cette année-là.
+    Les chiffres des éditions 2007-2025 viennent des archives officielles (nuitdelinfo.com/archives).
+    """
+
+    year = models.PositiveSmallIntegerField(
+        "année", unique=True, validators=[MinValueValidator(FIRST_YEAR), MaxValueValidator(LAST_YEAR)]
+    )
+    context = models.TextField("ce qui se passait")
+    outlook = models.TextField("ce qui allait suivre / ce qui est attendu")
+    night_subject = models.CharField("sujet de la Nuit", max_length=300, blank=True)
+    night_partner = models.CharField("sujet lié à", max_length=200, blank=True)
+    night_dates = models.CharField("dates de la Nuit", max_length=200, blank=True)
+    night_icon = models.CharField("icône de la Nuit (emoji)", max_length=8, blank=True)
+    participants = models.PositiveIntegerField(null=True, blank=True)
+    teams = models.PositiveIntegerField("équipes", null=True, blank=True)
+    sites = models.PositiveIntegerField("sites participants", null=True, blank=True)
+    schools = models.PositiveIntegerField("écoles", null=True, blank=True)
+    challenges = models.PositiveIntegerField("défis", null=True, blank=True)
+    night_note = models.TextField("à retenir de cette Nuit", blank=True)
+
+    class Meta:
+        ordering = ["year"]
+        verbose_name = "chronique d'une année"
+        verbose_name_plural = "chroniques des années"
+
+    def __str__(self):
+        return f"Chronique {self.year}"
+
+    @property
+    def is_future(self):
+        return self.year > PRESENT_YEAR
+
+    @property
+    def edition(self):
+        """Numéro de l'édition de la Nuit de l'Info, annuelle depuis 2007 (2026 = 20e)."""
+        return self.year - FIRST_NIGHT + 1 if self.year >= FIRST_NIGHT else None
+
+    @property
+    def edition_label(self):
+        number = self.edition
+        if number is None:
+            return ""
+        return f"{number}{'re' if number == 1 else 'e'} Nuit de l'Info"
+
+    @property
+    def has_night_record(self):
+        return bool(self.night_subject)

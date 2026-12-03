@@ -1,10 +1,13 @@
 <section id="livre-d-or" class="section-block section-alt" aria-labelledby="titre-livre-d-or">
   <div class="wrap">
-    <h2 id="titre-livre-d-or">Le livre d'or du futur</h2>
-    <p class="lead">Quelle réussite aimeriez-vous voir exposée dans ce musée en 2046 ? Laissez votre idée aux générations futures.</p>
+    <header class="section-head">
+      <p class="section-kicker"><span class="kicker-index">Le hall</span> À la sortie du musée</p>
+      <h2 id="titre-livre-d-or"><span class="hl">Livre d'or</span> du futur</h2>
+      <p class="lead">Quelle réussite aimeriez-vous voir exposée dans ce musée en 2046 ? Laissez votre idée aux générations futures.</p>
+    </header>
 
-    <div class="two-cols">
-      <div>
+    <div class="book">
+      <div class="book-page book-page-left">
         <h3>Signer le livre d'or</h3>
         <form method="post" action="{% url 'museum:home' %}#livre-d-or" class="form" novalidate>
           {% csrf_token %}
@@ -33,16 +36,14 @@
         </form>
       </div>
 
-      <div>
+      <div class="book-page book-page-right">
         <h3>Les derniers messages</h3>
         {% if entries %}
           <ul class="guestbook">
             {% for entry in entries %}
-              <li class="card">
-                <div class="card-body">
-                  <p>{{ entry.message|linebreaksbr }}</p>
-                  <p class="card-meta">— {{ entry.display_name }}, le <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j F Y à H\hi" }}</time></p>
-                </div>
+              <li class="guestbook-entry">
+                <p class="guestbook-message">{{ entry.message|linebreaksbr }}</p>
+                <p class="guestbook-signature">— {{ entry.display_name }}, le <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j F Y à H\hi" }}</time></p>
               </li>
             {% endfor %}
           </ul>

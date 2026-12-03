@@ -1,4 +1,5 @@
 from datetime import datetime
+from types import SimpleNamespace
 from unittest import mock
 from zoneinfo import ZoneInfo
 
@@ -15,7 +16,9 @@ from .models import (
     Memory,
     Room,
     TourStop,
+    YearChronicle,
 )
+from .paintings import paint
 
 PARIS = ZoneInfo("Europe/Paris")
 HOME = "/"
@@ -153,6 +156,154 @@ class TimelineTests(TestCase):
         markers = [group for group in years if group["now_marker"]]
         self.assertEqual(len(markers), 1)
         self.assertEqual(markers[0]["year"], min(g["year"] for g in years if g["year"] > 2026))
+
+
+class GalleryTests(TestCase):
+    """La frise devient la Galerie du Temps : un tableau par année, des travées, une faille."""
+
+    def setUp(self):
+        self.response = self.client.get(HOME)
+        self.bays = self.response.context["bays"]
+
+    def hung_years(self, bays):
+        return [group["year"] for bay in bays for group in (bay["left"], bay["right"]) if group]
+
+    def test_every_year_hangs_as_exactly_one_painting_with_its_cartel(self):
+        for year in sorted(set(Exhibit.objects.values_list("year", flat=True))):
+            with self.subTest(year=year):
+                self.assertContains(self.response, f'data-painting data-year="{year}"', count=1)
+                self.assertContains(self.response, f'<template id="cartel-{year}">', count=1)
+
+    def test_paintings_hang_in_chronological_order_two_per_bay(self):
+        years = self.hung_years(self.bays)
+        self.assertEqual(years, sorted(years))
+        self.assertEqual(len(years), len(set(years)))
+        for bay in self.bays:
+            self.assertFalse(bay["portal"] and (bay["left"] or bay["right"]))
+
+    def test_a_single_portal_separates_history_from_the_future(self):
+        portals = [index for index, bay in enumerate(self.bays) if bay["portal"]]
+        self.assertEqual(len(portals), 1)
+        before, after = self.bays[: portals[0]], self.bays[portals[0] + 1 :]
+        self.assertTrue(all(year <= 2026 for year in self.hung_years(before)))
+        self.assertTrue(all(year > 2026 for year in self.hung_years(after)))
+        self.assertTrue(all(bay["future"] for bay in after))
+
+    def test_no_portal_when_only_history_is_shown(self):
+        bays = self.client.get(HOME, {"nature": "histoire"}).context["bays"]
+        self.assertFalse(any(bay["portal"] for bay in bays))
+
+    def test_paintings_are_unique_and_identical_on_every_visit(self):
+        svgs = [str(group["painting"]["svg"]) for group in self.response.context["years"]]
+        self.assertEqual(len(set(svgs)), len(svgs))
+        again = [str(group["painting"]["svg"]) for group in self.client.get(HOME).context["years"]]
+        self.assertEqual(again, svgs)
+
+    def test_future_paintings_fade_and_can_be_revived(self):
+        self.assertContains(self.response, 'data-memory="annee-2031"')
+        self.assertContains(self.response, 'data-revive="annee-2031"')
+        self.assertNotContains(self.response, 'data-memory="annee-2012"')
+
+    def test_filters_rehang_the_gallery(self):
+        response = self.client.get(HOME, {"salle": "cosmos"})
+        for group in response.context["years"]:
+            self.assertTrue(all(exhibit.room.slug == "cosmos" for exhibit in group["exhibits"]))
+        # Le graphique partagé des participants garde toutes les éditions ; seuls les tableaux changent.
+        self.assertNotContains(response, 'data-painting data-year="2007"')
+        self.assertNotContains(response, 'id="cartel-2007"')
+
+    def test_paintings_respect_the_content_security_policy(self):
+        for group in self.response.context["years"]:
+            svg = str(group["painting"]["svg"])
+            self.assertNotIn("style=", svg)
+            self.assertNotIn("<script", svg)
+
+    def test_painting_escapes_exhibit_icons(self):
+        room = SimpleNamespace(theme="cosmos")
+        exhibit = SimpleNamespace(icon="<b>x</b>", title="Test", room=room)
+        svg = str(paint(2030, [exhibit], future=True)["svg"])
+        self.assertIn("&lt;b&gt;", svg)
+        self.assertNotIn("<b>", svg)
+
+    def test_every_painting_style_can_be_drawn(self):
+        for theme in ("cosmos", "vivant", "planete", "numerique", "ensemble", "curiosites"):
+            with self.subTest(theme=theme):
+                exhibits = [SimpleNamespace(icon="✨", title=f"Pièce {i}", room=SimpleNamespace(theme=theme)) for i in range(3)]
+                painting = paint(2040, exhibits, future=False)
+                self.assertTrue(str(painting["svg"]).startswith("<svg"))
+                self.assertEqual(painting["title"], "Triptyque de 2040")
+
+
+class ChronicleTests(TestCase):
+    """Chaque tableau raconte son année, la Nuit de l'Info du moment, et ce qui allait suivre."""
+
+    def setUp(self):
+        self.response = self.client.get(HOME)
+        self.html = self.response.content.decode()
+
+    def cartel(self, year):
+        start = self.html.index(f'<template id="cartel-{year}">')
+        return self.html[start : self.html.index("</template>", start)]
+
+    def test_every_edition_from_2007_to_2026_has_a_chronicle(self):
+        years = set(YearChronicle.objects.filter(year__lte=2026).values_list("year", flat=True))
+        self.assertEqual(years, set(range(2007, 2027)))
+        self.assertTrue(all(c.night_subject for c in YearChronicle.objects.filter(year__lte=2026)))
+
+    def test_editions_are_numbered_from_2007(self):
+        self.assertEqual(YearChronicle.objects.get(year=2007).edition_label, "1re Nuit de l'Info")
+        self.assertEqual(YearChronicle.objects.get(year=2016).edition, 10)
+        self.assertEqual(YearChronicle.objects.get(year=2026).edition, 20)
+
+    def test_official_figures_from_the_archives(self):
+        known = {2007: (202, 23), 2010: (1012, 115), 2016: (3064, 392), 2020: (1308, 226), 2025: (6177, 903)}
+        for year, (participants, teams) in known.items():
+            with self.subTest(year=year):
+                chronicle = YearChronicle.objects.get(year=year)
+                self.assertEqual((chronicle.participants, chronicle.teams), (participants, teams))
+
+    def test_every_nuit_de_l_info_hangs_in_the_gallery(self):
+        painted = {group["year"] for group in self.response.context["years"]}
+        self.assertTrue(set(range(2007, 2027)) <= painted)
+
+    def test_every_painting_has_a_context_and_an_outlook(self):
+        for group in self.response.context["years"]:
+            with self.subTest(year=group["year"]):
+                self.assertTrue(group["chronicle"].context)
+                self.assertTrue(group["chronicle"].outlook)
+                cartel = self.cartel(group["year"])
+                self.assertIn('id="cartel-annee"', cartel)
+                self.assertIn('id="cartel-suite"', cartel)
+
+    def test_cartel_tells_the_night_of_that_year(self):
+        cartel = self.cartel(2013)
+        self.assertIn('id="cartel-nuit"', cartel)
+        self.assertIn("7e Nuit de l&#x27;Info", cartel)
+        self.assertIn("Y-Commerce", cartel)
+        self.assertIn("nuitdelinfo.com/archives/2013", cartel)
+        self.assertIn("data-night-chart-slot", cartel)
+
+    def test_one_shared_chart_holds_every_edition(self):
+        start = self.html.index('<template id="night-chart">')
+        chart = self.html[start : self.html.index("</template>", start)]
+        self.assertEqual(chart.count("<rect "), 19)  # 2007 à 2025
+        self.assertIn('data-year="2020"', chart)
+
+    def test_years_with_only_a_nuit_become_nocturnes(self):
+        group = next(g for g in self.response.context["years"] if g["year"] == 2013)
+        self.assertEqual(group["exhibits"], [])
+        self.assertEqual(group["painting"]["title"], "La 7e Nuit de l'Info")
+        self.assertTrue(group["painting"]["style"].startswith("Nocturne de la Nuit de l'Info"))
+
+    def test_future_cartels_announce_the_edition_without_inventing_a_subject(self):
+        cartel = self.cartel(2031)
+        self.assertIn("25e Nuit de l&#x27;Info", cartel)
+        self.assertIn("restera secret", cartel)
+        self.assertIn("Souvenir du futur", cartel)
+
+    def test_paintings_can_be_lifted_off_the_wall(self):
+        self.assertEqual(self.html.count('class="painting-ghost'), self.html.count("data-painting "))
+        self.assertIn("Cliquer pour décrocher", self.html)
 
 
 class ExhibitionStatusTests(TestCase):

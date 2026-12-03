@@ -1,29 +1,155 @@
 <section id="accueil" class="hero" aria-labelledby="titre-accueil">
-  <div class="wrap hero-inner">
-    <p class="kicker">Nuit de l'Info 2026 · 20e édition</p>
-    <h1 id="titre-accueil">Le musée des réussites de l'Humanité</h1>
-    <p class="lead">
-      En tapant n'importe quoi dans le prompt d'une obscure IA, des Nuitudiants ont été projetés en 2046.
-      Ils en ont rapporté le souvenir des inventions, découvertes et aventures humaines de 2006 à 2046.
-      Ce musée les expose, toutes sur cette page, avant que ces souvenirs ne s'effacent.
-    </p>
-    <p class="hero-actions">
-      <a class="button button-primary" href="#visites">Suivre une visite guidée</a>
-      <a class="button" href="#frise">Parcourir la frise 2006–2046</a>
-    </p>
-    <ul class="stats" aria-label="Le musée en chiffres">
-      <li><strong>{{ count_total }}</strong> réussites exposées</li>
-      <li><strong>{{ count_history }}</strong> faits historiques</li>
-      <li><strong>{{ count_future }}</strong> souvenirs du futur</li>
-      <li><strong>{{ rooms|length }}</strong> salles thématiques</li>
-    </ul>
+  <div class="hero-sky" aria-hidden="true">
+    <span class="stars stars-1"></span>
+    <span class="stars stars-2"></span>
+    <span class="shooting-star"></span>
+    <span class="binary-rain">1 0 0 1 1 0 1 · 0 1 1 0 · 2 0 4 6</span>
+  </div>
 
-    <aside class="memo hero-memo" aria-label="Le mot du guide">
+  <div class="wrap hero-grid">
+    <div class="hero-emblem" aria-hidden="true">
+      <svg viewBox="0 0 300 300" focusable="false">
+        <defs>
+          <radialGradient id="moon-light" cx=".35" cy=".35" r=".75">
+            <stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#e3a400"/>
+          </radialGradient>
+          <mask id="crescent-mask">
+            <rect width="300" height="300" fill="#fff"/>
+            <circle cx="196" cy="128" r="92" fill="#000"/>
+          </mask>
+        </defs>
+        <g class="emblem-ticks" stroke="#e9f6f8" stroke-linecap="round">
+          <path d="M175 46l7-16" stroke-width="7"/><path d="M212 62l13-12" stroke-width="7"/><path d="M240 92l16-7" stroke-width="7"/>
+          <path d="M254 130h17" stroke-width="7"/><path d="M250 170l16 6" stroke-width="5"/><path d="M234 206l12 12" stroke-width="5"/>
+          <circle cx="205" cy="232" r="4" fill="#e9f6f8" stroke="none"/><circle cx="172" cy="246" r="4" fill="#e9f6f8" stroke="none"/>
+          <circle cx="138" cy="250" r="3" fill="#2fc6d3" stroke="none"/><circle cx="252" cy="58" r="3" fill="#2fc6d3" stroke="none"/>
+        </g>
+        <rect x="132" y="8" width="36" height="22" rx="6" fill="#ffd23f" stroke="#061430" stroke-width="4"/>
+        <rect x="142" y="28" width="16" height="12" fill="#ffd23f" stroke="#061430" stroke-width="4"/>
+        <rect x="64" y="52" width="26" height="16" rx="5" fill="#ffd23f" stroke="#061430" stroke-width="4" transform="rotate(-38 77 60)"/>
+        <g mask="url(#crescent-mask)">
+          <circle cx="150" cy="160" r="112" fill="url(#moon-light)" stroke="#061430" stroke-width="6"/>
+          <circle cx="92" cy="196" r="17" fill="#e3a400" opacity=".85"/><circle cx="92" cy="196" r="11" fill="#c98f00" opacity=".6"/>
+          <circle cx="128" cy="238" r="11" fill="#e3a400" opacity=".8"/>
+          <circle cx="66" cy="148" r="9" fill="#e3a400" opacity=".8"/>
+          <circle cx="160" cy="250" r="6" fill="#e3a400" opacity=".7"/>
+          <circle cx="58" cy="222" r="6" fill="#e3a400" opacity=".7"/>
+        </g>
+        <g class="emblem-hand">
+          <line x1="196" y1="150" x2="196" y2="92" stroke="#2fc6d3" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="196" cy="150" r="8" fill="#2fc6d3"/>
+        </g>
+        <g class="emblem-bubble">
+          <path d="M178 182h98a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12h-62l-22 20 4-20h-18a12 12 0 0 1-12-12v-50a12 12 0 0 1 12-12z" fill="#ffd23f" stroke="#061430" stroke-width="5"/>
+          <text x="226" y="223" text-anchor="middle" font-size="36" font-weight="900" fill="#061430">20<tspan font-size="16" dy="-14">e</tspan></text>
+          <text x="227" y="247" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="2" fill="#061430">ÉDITION</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero-copy">
+      <p class="hero-dates">Nuit de l'Info · 3 et 4 décembre 2026 · de 16 h 39 à 8 h 01</p>
+      <h1 id="titre-accueil">
+        <span class="h1-small">Le musée des</span>
+        <span class="h1-big">réussites</span>
+        <span class="h1-mid">de l'Humanité</span>
+      </h1>
+      <p class="hero-span"><span class="visually-hidden">De </span><span>2006</span><i aria-hidden="true"></i><span class="visually-hidden"> à </span><span>2046</span></p>
+      <p class="lead">
+        En tapant n'importe quoi dans le prompt d'une obscure IA, des <strong>Nuitudiants</strong> ont été projetés en 2046.
+        Ils en ont rapporté le souvenir des <strong>inventions, découvertes et aventures humaines</strong> de quarante années.
+        Ce musée les expose, toutes sur cette page, <em>avant que ces souvenirs ne s'effacent</em>.
+      </p>
+      <p class="hero-actions">
+        <a class="button button-primary" href="#frise">Entrer dans la galerie</a>
+        <a class="button" href="#visites">Suivre une visite guidée</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <ul class="stats" aria-label="Le musée en chiffres">
+      <li><strong>{{ count_total }}</strong> <span>réussites exposées</span></li>
+      <li><strong>{{ count_history }}</strong> <span>faits historiques</span></li>
+      <li><strong>{{ count_future }}</strong> <span>souvenirs du futur</span></li>
+      <li><strong>{{ rooms|length }}</strong> <span>salles thématiques</span></li>
+    </ul>
+  </div>
+
+  <div class="facade">
+    <svg class="facade-svg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="col" x1="0" x2="1">
+          <stop offset="0" stop-color="#6f86ab"/><stop offset=".35" stop-color="#e4ecf8"/><stop offset=".6" stop-color="#b3c3dc"/><stop offset="1" stop-color="#5d7397"/>
+        </linearGradient>
+        <radialGradient id="door-glow" cx=".5" cy=".85" r=".9">
+          <stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffe58a"/><stop offset=".75" stop-color="#ffb347"/><stop offset="1" stop-color="#c46a1d"/>
+        </radialGradient>
+        <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffd23f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d8e3f3"/><stop offset="1" stop-color="#8ea3c4"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="600" cy="250" rx="420" ry="70" fill="url(#halo)"/>
+      <path d="M0 262 Q120 236 220 250 T420 246 L420 300 L0 300Z" fill="#0b2a40"/>
+      <path d="M780 246 Q900 232 1000 248 T1200 240 L1200 300 L780 300Z" fill="#0b2a40"/>
+      <g fill="#0a1f33">
+        <path d="M92 262c0-40 16-62 26-62s26 22 26 62z"/><path d="M150 262c0-28 10-44 18-44s18 16 18 44z"/>
+        <path d="M1030 262c0-40 16-62 26-62s26 22 26 62z"/><path d="M1090 262c0-26 9-40 16-40s16 14 16 40z"/>
+      </g>
+      <g>
+        <rect x="190" y="150" width="160" height="104" fill="#4d6386"/>
+        <rect x="850" y="150" width="160" height="104" fill="#4d6386"/>
+        <rect x="184" y="142" width="172" height="10" fill="#b8c7de"/><rect x="844" y="142" width="172" height="10" fill="#b8c7de"/>
+        <g fill="#ffd23f"><rect x="212" y="172" width="22" height="34" rx="11"/><rect x="306" y="172" width="22" height="34" rx="11"/><rect x="872" y="172" width="22" height="34" rx="11"/></g>
+        <g fill="#20365a"><rect x="259" y="172" width="22" height="34" rx="11"/><rect x="919" y="172" width="22" height="34" rx="11"/><rect x="966" y="172" width="22" height="34" rx="11"/></g>
+      </g>
+      <rect x="300" y="252" width="600" height="18" fill="#7f93b4"/>
+      <rect x="320" y="236" width="560" height="17" fill="#93a7c6"/>
+      <rect x="340" y="222" width="520" height="15" fill="#a8bad6"/>
+      <polygon points="340,72 600,14 860,72" fill="url(#stone)" stroke="#e4ecf8" stroke-width="4" stroke-linejoin="round"/>
+      <polygon points="372,66 600,26 828,66" fill="#5d7397" opacity=".55"/>
+      <circle cx="600" cy="50" r="13" fill="#ffd23f"/><circle cx="607" cy="45" r="11" fill="#5d7397"/>
+      <rect x="334" y="70" width="532" height="10" fill="#e4ecf8"/>
+      <rect x="350" y="80" width="500" height="24" fill="#b8c7de"/>
+      <text x="600" y="97" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="4" fill="#253a5c">MUSÉE DES RÉUSSITES · MMVI – MMXLVI</text>
+      <g>
+        <rect x="364" y="104" width="472" height="8" fill="#94a8c7"/>
+        <g fill="url(#col)">
+          <rect x="378" y="116" width="34" height="106"/><rect x="452" y="116" width="34" height="106"/><rect x="526" y="116" width="34" height="106"/>
+          <rect x="640" y="116" width="34" height="106"/><rect x="714" y="116" width="34" height="106"/><rect x="788" y="116" width="34" height="106"/>
+        </g>
+        <g fill="#e4ecf8">
+          <rect x="372" y="110" width="46" height="8"/><rect x="446" y="110" width="46" height="8"/><rect x="520" y="110" width="46" height="8"/>
+          <rect x="634" y="110" width="46" height="8"/><rect x="708" y="110" width="46" height="8"/><rect x="782" y="110" width="46" height="8"/>
+          <rect x="373" y="216" width="44" height="7"/><rect x="447" y="216" width="44" height="7"/><rect x="521" y="216" width="44" height="7"/>
+          <rect x="635" y="216" width="44" height="7"/><rect x="709" y="216" width="44" height="7"/><rect x="783" y="216" width="44" height="7"/>
+        </g>
+        <g stroke="#5d7397" stroke-width="1.4" opacity=".6">
+          <path d="M389 120v96M401 120v96M463 120v96M475 120v96M537 120v96M549 120v96M651 120v96M663 120v96M725 120v96M737 120v96M799 120v96M811 120v96"/>
+        </g>
+      </g>
+      <path d="M566 222V162a34 34 0 0 1 68 0v60z" fill="url(#door-glow)"/>
+      <path d="M566 222V162a34 34 0 0 1 68 0v60" fill="none" stroke="#e4ecf8" stroke-width="5"/>
+      <path d="M600 128v94M566 172h68" stroke="#c46a1d" stroke-width="2" opacity=".45"/>
+      <g>
+        <rect x="246" y="168" width="6" height="96" fill="#1b2f4f"/><circle cx="249" cy="160" r="30" fill="url(#halo)"/><circle cx="249" cy="162" r="9" fill="#ffe58a"/>
+        <rect x="948" y="168" width="6" height="96" fill="#1b2f4f"/><circle cx="951" cy="160" r="30" fill="url(#halo)"/><circle cx="951" cy="162" r="9" fill="#ffe58a"/>
+      </g>
+      <rect y="268" width="1200" height="32" fill="#071a20"/>
+    </svg>
+    <a class="facade-door" href="#frise"><span>Entrer dans la Galerie du Temps</span></a>
+  </div>
+
+  <div class="hero-foot">
+    <aside class="wrap memo hero-memo" aria-label="Le mot du guide">
       <div class="memo-avatar" aria-hidden="true">🤖</div>
       <p>
-        « Je suis Mémo, votre guide temporel. Mes souvenirs du futur s'effacent pendant la nuit et auront disparu à 8 h 01 :
-        les illustrations des pièces venues de 2046 pâlissent peu à peu. Raviver un souvenir, ou couper l'effet dans les
-        préférences d'affichage, c'est possible à tout moment. Les textes, eux, restent toujours lisibles. »
+        « Je suis <strong>Mémo</strong>, votre guide temporel. Mes souvenirs du futur s'effacent pendant la nuit et auront disparu à 8 h 01 :
+        les tableaux venus de 2046 pâlissent peu à peu. Vous pouvez raviver un souvenir, ou couper l'effet dans le bouton « Affichage ».
+        Les textes, eux, restent toujours lisibles. »
       </p>
     </aside>
   </div>

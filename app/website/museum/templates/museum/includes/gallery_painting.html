@@ -1,0 +1,9 @@
+<button type="button" class="painting painting-{{ side }}{% if group.is_future %} is-future{% endif %}" data-painting data-year="{{ group.year }}" data-bay="{{ group.bay }}" data-title="{{ group.painting.title }}" aria-label="Tableau {{ group.number }}, {{ group.year }} : {{ group.painting.title }}{% if group.exhibits %}, {{ group.exhibits|length }} réussite{{ group.exhibits|length|pluralize }}{% if group.chronicle.has_night_record %} et la Nuit de l'Info de cette année-là{% endif %}{% endif %}. Décrocher le tableau pour lire son cartel.">
+  <span class="painting-lamp" aria-hidden="true"></span>
+  <span class="painting-frame" aria-hidden="true">
+    <span class="painting-canvas{% if group.is_future %} memory-fade{% endif %}"{% if group.is_future %} data-memory="annee-{{ group.year }}"{% endif %}>{{ group.painting.svg }}</span>
+  </span>
+  <span class="painting-plaque" aria-hidden="true"><strong>{{ group.year }}</strong><span>{{ group.painting.title|truncatechars:30 }}</span><i>⤢</i></span>
+  <span class="painting-cta" aria-hidden="true">Cliquer pour décrocher</span>
+</button>
+<span class="painting-ghost painting-ghost-{{ side }}" aria-hidden="true"></span>
