@@ -20,16 +20,6 @@
         <p class="notice-inline"><strong>Souvenir du futur :</strong> cette pièce a été rapportée de 2046. C'est une fiction imaginée pour inspirer, pas un fait établi.</p>
         <p class="js-only"><button type="button" class="button" data-revive="{{ exhibit.slug }}">Raviver ce souvenir</button></p>
       {% endif %}
-      {% with collections=exhibit.collections.all exhibitions=exhibit.exhibitions.all stops=exhibit.tour_stops.all %}
-        {% if collections or exhibitions or stops %}
-          <h5>À retrouver aussi dans</h5>
-          <ul class="inline-links">
-            {% for collection in collections %}<li><a href="#collection-{{ collection.slug }}">{{ collection.name }}</a></li>{% endfor %}
-            {% for exhibition in exhibitions %}<li><a href="#exposition-{{ exhibition.slug }}">{{ exhibition.title }}</a></li>{% endfor %}
-            {% for stop in stops %}<li><a href="#etape-{{ stop.tour.slug }}-{{ stop.position }}">{{ stop.tour.title }}, étape {{ stop.position }}</a></li>{% endfor %}
-          </ul>
-        {% endif %}
-      {% endwith %}
     </details>
   </div>
 </article>

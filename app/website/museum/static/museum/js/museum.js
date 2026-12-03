@@ -174,54 +174,8 @@
   updateMemory();
   window.setInterval(updateMemory, 1000);
 
-  // ---------- Audioguide (synthèse vocale du navigateur) ----------
-  var speakButtons = document.querySelectorAll("[data-speak]");
-  if ("speechSynthesis" in window && speakButtons.length) {
-    var activeButton = null;
-
-    var restoreSpeakButton = function (button) {
-      button.textContent = button.getAttribute("data-label");
-      button.setAttribute("aria-pressed", "false");
-    };
-
-    speakButtons.forEach(function (button) {
-      button.setAttribute("data-label", button.textContent);
-      button.setAttribute("aria-pressed", "false");
-      button.closest(".speech-controls").hidden = false;
-
-      button.addEventListener("click", function () {
-        var wasActive = activeButton === button;
-        window.speechSynthesis.cancel();
-        if (activeButton) restoreSpeakButton(activeButton);
-        activeButton = null;
-        if (wasActive) return;
-
-        var text = button.getAttribute("data-speak").split(" ").map(function (id) {
-          var element = document.getElementById(id);
-          return element ? element.textContent.trim() : "";
-        }).join(" ");
-
-        var utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "fr-FR";
-        utterance.rate = 0.95;
-        utterance.onend = function () {
-          if (activeButton === button) {
-            restoreSpeakButton(button);
-            activeButton = null;
-          }
-        };
-        activeButton = button;
-        button.textContent = "Arrêter la lecture";
-        button.setAttribute("aria-pressed", "true");
-        window.speechSynthesis.speak(utterance);
-      });
-    });
-
-    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
-  }
-
   // ---------- Page unique : ouvrir le bloc visé par une ancre ----------
-  // Un lien vers une pièce ou une étape rangée dans un <details> fermé l'ouvre avant d'y défiler.
+  // Un lien vers une pièce rangée dans un <details> fermé l'ouvre avant d'y défiler.
   function revealTarget() {
     var id = decodeURIComponent(window.location.hash.slice(1));
     var target = id && document.getElementById(id);

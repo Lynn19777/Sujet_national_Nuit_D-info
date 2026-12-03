@@ -12,9 +12,6 @@ haut de l'écran, mène à chaque section par une ancre.
 | --- | --- |
 | Salles thématiques | `#salles` : six salles (Cosmos, Vivant, Planète, Numérique, Vivre ensemble, Cabinet des curiosités) ; chaque pièce se déplie avec « En savoir plus » |
 | Inventions de 2006 à 2046 | `#frise` : la **Galerie du Temps**, un couloir de musée en 3D. Chaque année est un tableau génératif accroché aux murs ; on clique pour avancer sous la verrière. Survolé, un tableau se décolle du mur ; cliqué, il vient remplir l'écran et ouvre son cartel : ce qui se passait cette année-là, ses réussites, **la Nuit de l'Info de l'année** (édition, sujet, participants, équipes, sites, défis, source officielle) et ce qu'on pouvait en attendre. Une faille temporelle sépare l'histoire vérifiée de l'aile des souvenirs du futur. Vue liste disponible (et utilisée sans JavaScript). |
-| Visites guidées | `#visites` : trois visites commentées par Mémo, chaque commentaire lisible à voix haute |
-| Expositions permanentes ou éphémères | `#expositions` : statut calculé selon l'heure (dont une exposition qui ne dure que la Nuit) |
-| Collections insolites | `#collections` : hasards heureux, trouvailles du concours Lépine, petits objets aux grands effets |
 | « Vos souvenirs du futur s'effacent » | Barre de progression jusqu'à 8 h 01 ; les illustrations des pièces futures pâlissent et peuvent être ravivées |
 | Accessible au plus grand nombre | `#accessibilite` : préférences d'affichage, navigation clavier, contraste AA, fonctionne sans JavaScript |
 
@@ -58,7 +55,7 @@ Pour gérer le contenu depuis `/admin/` :
 app/website/
 ├── config/                       réglages, routes racine
 ├── museum/
-│   ├── models.py                 salles, réussites, collections, expositions, visites, livre d'or, chroniques annuelles
+│   ├── models.py                 salles, réussites, livre d'or, chroniques annuelles
 │   ├── views.py                  la vue unique de la page d'accueil
 │   ├── seed.py                   contenu du musée (chargé par migration)
 │   ├── chronicles.py             contexte de chaque année et historique de la Nuit de l'Info (chargés par migration)
@@ -66,8 +63,8 @@ app/website/
 │   ├── templates/museum/
 │   │   ├── base.html             en-tête, menu des sections, pied de page
 │   │   ├── landing.html          la page unique, qui assemble les sections
-│   │   ├── sections/             un gabarit par section (salles, frise, visites…)
-│   │   └── includes/             fiche d'une réussite, cartes d'exposition, tableau et décor de la galerie
+│   │   ├── sections/             un gabarit par section (frise, salles, livre d'or…)
+│   │   └── includes/             fiche d'une réussite, tableau et décor de la galerie
 │   ├── static/museum/            feuilles de style (site, galerie), scripts (site, galerie, préférences), favicon
 │   └── tests.py
 └── requirements.txt
@@ -102,7 +99,7 @@ app/website/
 - **Identité visuelle** inspirée du site de la Nuit de l'Info : barre turquoise de compte à rebours « craie »,
   bleu nuit et jaune lune, titres en capitales à deux graisses, chemins pointillés entre les sections.
 
-- **Une seule page** : rendue côté serveur ; les fiches détaillées et les visites se déplient sur place
+- **Une seule page** : rendue côté serveur ; les fiches détaillées se déplient sur place
   (`<details>`), sans JavaScript. Le script ouvre automatiquement le bloc visé par une ancre et signale la section
   en cours dans le menu.
 - **Sobriété** : aucune ressource externe (polices, CDN, traceurs), illustrations en emojis.

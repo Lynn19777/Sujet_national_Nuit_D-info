@@ -1,14 +1,9 @@
 """
-Contenu initial du musée, chargé par la migration 0002.
+Contenu initial du musée (salles et réussites), chargé par la migration 0002.
 
 Les pièces « histoire » relatent des faits réels (2006–2026).
 Les pièces « futur » sont des souvenirs du futur rapportés de 2046 : de la fiction assumée.
 """
-
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
-PARIS = ZoneInfo("Europe/Paris")
 
 ROOMS = [
     {
@@ -889,282 +884,23 @@ EXHIBITS = [
     },
 ]
 
-COLLECTIONS = [
-    {
-        "slug": "cabinet-des-hasards-heureux",
-        "name": "Le cabinet des hasards heureux",
-        "icon": "🍀",
-        "description": (
-            "Une bactérie dans un centre de recyclage, un rebond sur une comète, un prompt "
-            "tapé au hasard, un yaourt oublié : la preuve que la chance sourit aux esprits "
-            "curieux."
-        ),
-        "exhibits": [
-            "enzyme-mangeuse-de-plastique",
-            "philae-sur-une-comete",
-            "le-prompt-temporel",
-            "le-yaourt-oublie",
-        ],
-    },
-    {
-        "slug": "trouvailles-du-concours-lepine",
-        "name": "Les trouvailles du concours Lépine du futur",
-        "icon": "🏅",
-        "description": (
-            "Le célèbre concours d'inventeurs a continué de récompenser les idées les plus "
-            "ingénieuses… et les plus inattendues. Sélection 2027–2039."
-        ),
-        "exhibits": [
-            "parapluie-a-rideau-d-air",
-            "chaussettes-qui-se-retrouvent",
-            "grille-pain-qui-ne-brule-jamais",
-            "desalinisation-solaire-passive",
-            "stylo-qui-corrige",
-            "reveil-qui-negocie",
-        ],
-    },
-    {
-        "slug": "petits-objets-grands-effets",
-        "name": "Petits objets, grands effets",
-        "icon": "🔍",
-        "description": (
-            "Une carte de crédit qui calcule, un hélicoptère de 1,8 kg, une enzyme "
-            "invisible : la taille ne fait pas la grandeur."
-        ),
-        "exhibits": [
-            "raspberry-pi",
-            "ingenuity-vole-sur-mars",
-            "enzyme-mangeuse-de-plastique",
-            "crispr-cas9",
-            "traducteur-langue-des-signes",
-        ],
-    },
-]
-
-EXHIBITIONS = [
-    {
-        "slug": "quarante-ans-d-ingeniosite",
-        "title": "Quarante ans d'ingéniosité (2006–2046)",
-        "kind": "permanente",
-        "summary": "Le grand parcours chronologique du musée, de la première Nuit de l'Info au musée lui-même.",
-        "description": (
-            "Une sélection des réussites qui ont le plus marqué ces quarante années, "
-            "présentées dans l'ordre du temps pour mesurer le chemin parcouru."
-        ),
-        "starts_at": None,
-        "ends_at": None,
-        "exhibits": [
-            "premiere-nuit-de-l-info",
-            "crispr-cas9",
-            "philae-sur-une-comete",
-            "accord-de-paris",
-            "vaccins-arn-messager",
-            "ignition-fusion",
-            "traducteur-langue-des-signes",
-            "desalinisation-solaire-passive",
-            "bibliotheque-des-savoir-faire",
-            "musee-des-reussites",
-        ],
-    },
-    {
-        "slug": "le-futur-a-besoin-de-tout-le-monde",
-        "title": "Le futur a besoin de tout le monde",
-        "kind": "permanente",
-        "summary": "Les réussites qui ont rendu le monde plus accessible, plus solidaire et plus ouvert.",
-        "description": (
-            "Un avenir réussi est un avenir où personne n'est laissé de côté. Cette "
-            "exposition rassemble les inventions pensées pour et avec toutes et tous."
-        ),
-        "starts_at": None,
-        "ends_at": None,
-        "exhibits": [
-            "premiere-nuit-de-l-info",
-            "lets-encrypt",
-            "droit-a-la-reparation",
-            "traducteur-langue-des-signes",
-            "reseau-citoyen-resilient",
-            "bibliotheque-des-savoir-faire",
-        ],
-    },
-    {
-        "slug": "la-nuit-des-20-ans",
-        "title": "La Nuit des 20 ans",
-        "kind": "ephemere",
-        "summary": "Une exposition qui ne dure qu'une nuit, comme vos souvenirs du futur.",
-        "description": (
-            "Du 3 décembre 2026 à 16 h 39 au 4 décembre à 8 h 01, le musée célèbre la 20e "
-            "édition de la Nuit de l'Info et le voyage temporel qui a tout déclenché."
-        ),
-        "starts_at": datetime(2026, 12, 3, 16, 39, tzinfo=PARIS),
-        "ends_at": datetime(2026, 12, 4, 8, 1, tzinfo=PARIS),
-        "exhibits": [
-            "premiere-nuit-de-l-info",
-            "le-prompt-temporel",
-            "musee-des-reussites",
-        ],
-    },
-    {
-        "slug": "retrospective-annees-2010",
-        "title": "Rétrospective : les années 2010",
-        "kind": "ephemere",
-        "summary": "Une décennie de premières : particules, comètes, ondes et trous noirs.",
-        "description": (
-            "Un retour sur la décennie où l'on a découvert le boson de Higgs, écouté les "
-            "ondes gravitationnelles et photographié un trou noir."
-        ),
-        "starts_at": datetime(2026, 9, 1, 10, 0, tzinfo=PARIS),
-        "ends_at": datetime(2026, 11, 30, 18, 0, tzinfo=PARIS),
-        "exhibits": [
-            "boson-de-higgs",
-            "crispr-cas9",
-            "raspberry-pi",
-            "philae-sur-une-comete",
-            "ondes-gravitationnelles",
-            "premiere-image-trou-noir",
-        ],
-    },
-    {
-        "slug": "2046-l-annee-d-apres",
-        "title": "2046, l'année d'après",
-        "kind": "ephemere",
-        "summary": "Une plongée dans les souvenirs du futur… si vous vous en souvenez encore.",
-        "description": (
-            "Une exposition entièrement consacrée aux réussites de 2027 à 2046, pour ne "
-            "pas laisser ces souvenirs s'effacer tout à fait."
-        ),
-        "starts_at": datetime(2027, 1, 15, 10, 0, tzinfo=PARIS),
-        "ends_at": datetime(2027, 6, 30, 18, 0, tzinfo=PARIS),
-        "exhibits": [
-            "beton-qui-respire",
-            "ia-sobre",
-            "vaccin-universel-grippe",
-            "grand-menage-orbital",
-            "recifs-imprimes",
-            "village-lunaire-international",
-            "foret-des-mille-villes",
-        ],
-    },
-]
-
-TOURS = [
-    {
-        "slug": "le-grand-voyage",
-        "title": "Le grand voyage 2006–2046",
-        "audience": "Tout public",
-        "duration_minutes": 20,
-        "summary": "Dix étapes pour traverser quarante ans de réussites, du passé vérifié au futur entrevu.",
-        "intro": (
-            "Bonjour, je suis Mémo, votre guide temporel. J'ai accompagné les Nuitudiants "
-            "en 2046 et je me souviens de tout… enfin, presque. Dépêchons-nous avant que "
-            "mes souvenirs ne s'effacent !"
-        ),
-        "outro": (
-            "Notre voyage s'achève. Vous l'avez vu : les grandes réussites naissent de "
-            "savants obstinés, de collectifs passionnés et parfois d'un heureux hasard. "
-            "La prochaine pièce du musée, c'est peut-être vous qui l'inventerez."
-        ),
-        "stops": [
-            ("premiere-nuit-de-l-info", "Tout commence par une nuit blanche. En 2007, des étudiants découvrent qu'on peut inventer beaucoup en très peu de temps, à condition de le faire ensemble."),
-            ("crispr-cas9", "Regardez ces ciseaux : ils coupent l'ADN. Deux chercheuses les ont trouvés en observant comment les bactéries se défendent. Comme quoi, les plus petits êtres ont beaucoup à nous apprendre."),
-            ("philae-sur-une-comete", "Dix ans de voyage, deux rebonds, un atterrissage dans l'ombre… et pourtant, mission accomplie. Retenez la leçon de Philae : on peut réussir même quand rien ne se passe comme prévu."),
-            ("accord-de-paris", "Ici, pas de machine : un texte signé par presque tous les pays. Parfois, la plus grande invention, c'est de se mettre d'accord."),
-            ("vaccins-arn-messager", "Katalin Karikó a travaillé des décennies sur une idée que peu de gens croyaient utile. Quand le monde en a eu besoin, elle était prête."),
-            ("ignition-fusion", "Pendant une fraction de seconde, on a allumé une petite étoile sur Terre. Le chemin vers l'énergie de la fusion est long, mais la première marche est franchie."),
-            ("le-prompt-temporel", "Et voici le moment où tout bascule : un prompt tapé au hasard, un voyage de vingt ans dans le futur. Attention, à partir d'ici, ce sont des souvenirs du futur !"),
-            ("traducteur-langue-des-signes", "En 2031, la langue des signes se traduit en temps réel. Cette invention a été conçue avec les personnes sourdes, pas seulement pour elles. C'est ce qui l'a rendue si juste."),
-            ("desalinisation-solaire-passive", "Un panneau, du soleil, de l'eau de mer : et voilà de l'eau potable. Son inventeur l'a présentée au concours Lépine. Les meilleures idées sont souvent les plus simples."),
-            ("musee-des-reussites", "Dernière étape : ce musée lui-même, imaginé en une nuit. Merci de l'avoir visité. Je sens mes souvenirs s'effacer… à vous de les faire vivre !"),
-        ],
-    },
-    {
-        "slug": "les-petits-genies",
-        "title": "Les petits génies",
-        "audience": "Enfants de 8 à 12 ans",
-        "duration_minutes": 10,
-        "summary": "Une visite courte et rigolote : robots, hélicoptères martiens et chaussettes magiques.",
-        "intro": (
-            "Salut ! Moi c'est Mémo, un robot qui vient de 2046. Je vais te montrer cinq "
-            "inventions incroyables. Prêt ? C'est parti !"
-        ),
-        "outro": (
-            "Bravo, tu as terminé la visite ! Toi aussi, tu peux inventer quelque chose. "
-            "Il suffit d'une idée, d'un peu de curiosité… et de ne pas avoir peur de rater."
-        ),
-        "stops": [
-            ("raspberry-pi", "Tu vois cette carte toute petite ? C'est un vrai ordinateur ! Des enfants comme toi s'en servent pour fabriquer des robots et des jeux vidéo."),
-            ("ingenuity-vole-sur-mars", "Cet hélicoptère pèse à peu près comme un gros melon. Il a volé sur Mars ! Il devait voler cinq fois, il a volé soixante-douze fois. Quel champion !"),
-            ("chaussettes-qui-se-retrouvent", "Tu perds toujours une chaussette ? En 2030, quelqu'un a inventé des chaussettes avec de minuscules aimants qui retrouvent leur jumelle toutes seules !"),
-            ("recifs-imprimes", "Sous la mer, les coraux sont la maison des poissons. Des plongeurs ont imprimé des récifs pour les aider à repousser. Les poissons sont revenus !"),
-            ("le-yaourt-oublie", "Un stagiaire a oublié son yaourt au fond du frigo pendant trois mois. Beurk ? Non : dedans, il y avait une bactérie qui aide les plantes à pousser !"),
-        ],
-    },
-    {
-        "slug": "vive-les-accidents",
-        "title": "Vive les accidents !",
-        "audience": "Curieuses et curieux de tous âges",
-        "duration_minutes": 8,
-        "summary": "Quatre réussites nées d'un hasard, d'une erreur ou d'un oubli.",
-        "intro": (
-            "On dit souvent qu'il ne faut pas se tromper. Pourtant, certaines des plus "
-            "belles découvertes viennent d'une erreur. Suivez Mémo, le guide qui oublie "
-            "parfois des choses lui aussi."
-        ),
-        "outro": (
-            "Le hasard ne fait pas tout : il faut encore quelqu'un pour le remarquer. "
-            "Restez curieux, même face à vos erreurs !"
-        ),
-        "stops": [
-            ("philae-sur-une-comete", "Les harpons de Philae ne se sont pas déclenchés. Le robot a rebondi deux fois. Les ingénieurs ont dû improviser… et ont quand même récupéré de précieuses données."),
-            ("enzyme-mangeuse-de-plastique", "Des chercheurs voulaient seulement comprendre comment fonctionne une enzyme. En la modifiant, ils l'ont rendue meilleure par accident !"),
-            ("le-prompt-temporel", "Taper n'importe quoi dans une IA n'est pas une méthode recommandée… sauf quand cela vous envoie en 2046."),
-            ("le-yaourt-oublie", "La leçon du yaourt oublié : avant de jeter quelque chose d'étrange, regardez-le de plus près."),
-        ],
-    },
-]
-
 
 def load(apps):
-    """Crée tout le contenu du musée. `apps` est le registre fourni par la migration."""
+    """Crée les salles et les réussites du musée. `apps` est le registre fourni par la migration."""
     Room = apps.get_model("museum", "Room")
     Exhibit = apps.get_model("museum", "Exhibit")
-    Collection = apps.get_model("museum", "Collection")
-    Exhibition = apps.get_model("museum", "Exhibition")
-    GuidedTour = apps.get_model("museum", "GuidedTour")
-    TourStop = apps.get_model("museum", "TourStop")
 
     rooms = {}
     for order, data in enumerate(ROOMS, start=1):
         rooms[data["slug"]] = Room.objects.create(order=order, **data)
 
-    exhibits = {}
     for data in EXHIBITS:
         data = dict(data)
         room = rooms[data.pop("room")]
         featured = data.pop("featured")
-        exhibits[data["slug"]] = Exhibit.objects.create(room=room, is_featured=featured, **data)
-
-    for order, data in enumerate(COLLECTIONS, start=1):
-        data = dict(data)
-        slugs = data.pop("exhibits")
-        collection = Collection.objects.create(order=order, **data)
-        collection.exhibits.set([exhibits[slug] for slug in slugs])
-
-    for order, data in enumerate(EXHIBITIONS, start=1):
-        data = dict(data)
-        slugs = data.pop("exhibits")
-        exhibition = Exhibition.objects.create(order=order, **data)
-        exhibition.exhibits.set([exhibits[slug] for slug in slugs])
-
-    for order, data in enumerate(TOURS, start=1):
-        data = dict(data)
-        stops = data.pop("stops")
-        tour = GuidedTour.objects.create(order=order, **data)
-        for position, (slug, narration) in enumerate(stops, start=1):
-            TourStop.objects.create(
-                tour=tour, exhibit=exhibits[slug], position=position, narration=narration
-            )
+        Exhibit.objects.create(room=room, is_featured=featured, **data)
 
 
 def unload(apps):
-    for name in ["TourStop", "GuidedTour", "Exhibition", "Collection", "Exhibit", "Room"]:
+    for name in ["Exhibit", "Room"]:
         apps.get_model("museum", name).objects.all().delete()

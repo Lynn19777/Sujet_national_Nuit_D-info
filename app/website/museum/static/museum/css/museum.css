@@ -23,7 +23,6 @@
   --text: #e9f6f8;
   --muted: #a8c6cc;
   --violet: #b49cff;
-  --mint: #7cffcb;
   --pink: #ff8fab;
   --focus: #7fe3ff;
   --histoire: #95d5b2;
@@ -605,8 +604,7 @@ progress::-moz-progress-bar { background: var(--yellow); }
 .pill:hover { background: color-mix(in srgb, var(--theme) 20%, transparent); }
 
 /* Les blocs lourds hors de l'écran ne sont ni mis en page ni peints tant qu'on n'y arrive pas. */
-.room,
-.poster-wall {
+.room {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
@@ -718,214 +716,6 @@ details.more p { font-size: .97rem; }
 .facts-compact dt { color: #6b5532; font-weight: 800; }
 .facts-compact dd { margin: 0; }
 .notice-inline { padding: .65rem .85rem; border: 2px dashed #4b3cc2; border-radius: 10px; }
-.inline-links, .piece-list { display: grid; gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; }
-.inline-links li::before { content: "⟶ "; color: #8a1029; }
-
-/* ---------- Visites : des audioguides ---------- */
-.tour-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.75rem; align-items: start; }
-.tour {
-  position: relative;
-  padding: 1.6rem 1.6rem 1.6rem 5.6rem;
-  border: 2px solid #1d3e49;
-  border-radius: 34px;
-  background: linear-gradient(160deg, #143440, #08181e 70%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), 0 30px 50px -25px rgba(0, 0, 0, .9);
-}
-.tour::before {
-  content: "";
-  position: absolute;
-  top: 1.6rem;
-  left: 1.4rem;
-  width: 2.8rem;
-  height: 7rem;
-  border-radius: 14px;
-  background: radial-gradient(circle, #02080c 2.2px, transparent 2.8px) 0 0 / 9px 9px, linear-gradient(#0d2229, #07141a);
-  box-shadow: inset 0 0 0 2px #1d3e49;
-}
-.tour::after {
-  content: "";
-  position: absolute;
-  top: 9.6rem;
-  left: 2.2rem;
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 12px var(--mint);
-  animation: twinkle 1.6s ease-in-out infinite alternate;
-}
-.tour h3 {
-  margin-bottom: .6rem;
-  padding: .55rem .8rem;
-  border-radius: 10px;
-  background: #0a2d24;
-  color: var(--mint);
-  font: 700 1.15rem var(--font-mono);
-  box-shadow: inset 0 0 18px rgba(124, 255, 203, .15);
-  text-shadow: 0 0 8px rgba(124, 255, 203, .5);
-}
-.facts-inline { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 .75rem; padding: 0; list-style: none; color: var(--teal); font: 700 .8rem var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
-.tour-steps > summary { margin-top: .4rem; list-style: none; }
-.tour-steps > summary::-webkit-details-marker { display: none; }
-.tour-steps[open] > summary { margin-bottom: 1.25rem; }
-.tour-steps .memo { background: rgba(0, 0, 0, .25); }
-.tour-stops { display: grid; gap: .9rem; margin: 1.25rem 0; padding: 0; list-style: none; }
-.tour-stop {
-  position: relative;
-  padding: 1rem 1.1rem 1rem 3.6rem;
-  border: 1px solid rgba(47, 198, 211, .25);
-  border-radius: 16px;
-  background: rgba(0, 0, 0, .25);
-  counter-increment: stop;
-}
-.tour-stops { counter-reset: stop; }
-.tour-stop::before {
-  content: counter(stop, decimal-leading-zero);
-  position: absolute;
-  top: 1rem;
-  left: .9rem;
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  background: var(--yellow);
-  color: var(--night-0);
-  font: 800 .8rem var(--font-mono);
-  box-shadow: 0 3px 0 #a37f00;
-}
-.tour-stop h4 { margin-bottom: .4rem; font: 700 1rem var(--font-display); letter-spacing: .03em; }
-.tour-stop p:last-child { margin-bottom: 0; }
-
-/* ---------- Expositions : le mur d'affiches ---------- */
-.poster-wall {
-  padding: clamp(1.25rem, 3vw, 2.5rem);
-  border-radius: 20px;
-  background:
-    linear-gradient(rgba(255, 255, 255, .03) 2px, transparent 2px) 0 0 / 100% 46px,
-    linear-gradient(90deg, rgba(0, 0, 0, .25) 2px, transparent 2px) 0 0 / 92px 46px,
-    #3a2f2a;
-  box-shadow: inset 0 0 60px rgba(0, 0, 0, .6);
-}
-.poster-group { margin: 2rem 0 1.25rem; }
-.poster-group:first-child { margin-top: 0; }
-.poster-group span {
-  display: inline-block;
-  padding: .35rem 1rem;
-  transform: rotate(-1.5deg);
-  background: var(--yellow);
-  color: var(--night-0);
-  font: 800 .95rem var(--font-display);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
-}
-.posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2rem 1.5rem; align-items: start; }
-.poster {
-  position: relative;
-  padding: 2rem 1.4rem 1.4rem;
-  background: #fdf6e3;
-  color: var(--ink);
-  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .7);
-  transform: rotate(-1.2deg);
-  transition: transform .3s ease;
-}
-.poster:nth-child(even) { transform: rotate(1.4deg); }
-.poster:hover { transform: rotate(0) scale(1.02); }
-.poster-ouverte { background: linear-gradient(160deg, #ffd23f, #ffb703); }
-.poster-a_venir { background: linear-gradient(160deg, #2fc6d3, #7cffcb); }
-.poster-terminee { background: linear-gradient(160deg, #e9e3d3, #c9c0aa); filter: saturate(.6); }
-.poster-ephemere.poster-ouverte { background: linear-gradient(160deg, #ffd23f 0 60%, #ff8fab); }
-.poster-tape {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 92px;
-  height: 26px;
-  margin-left: -46px;
-  transform: rotate(-4deg);
-  background: rgba(255, 255, 255, .55);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
-}
-.poster-stamp {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  margin: 0;
-  padding: .2rem .55rem;
-  transform: rotate(8deg);
-  border: 3px double #8a1029;
-  border-radius: 6px;
-  color: #8a1029;
-  font: 900 .78rem var(--font-display);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.poster-kind { margin-bottom: .3rem; font: 800 .74rem var(--font-display); letter-spacing: .18em; text-transform: uppercase; }
-.poster-title { margin-bottom: .6rem; padding-right: 4.5rem; color: var(--ink); font: 900 clamp(1.4rem, 2.6vw, 1.85rem)/1 var(--font-display); text-transform: uppercase; }
-.poster-summary { font-family: var(--font-serif); font-size: 1.05rem; font-style: italic; }
-.poster .card-meta { color: #3a2e18; font-weight: 700; }
-.poster-icons { margin: .5rem 0 0; font-size: 1.6rem; letter-spacing: .25em; }
-.poster details.more { border-top-color: rgba(29, 22, 10, .35); }
-.poster details.more > summary { color: var(--ink); }
-.poster a { color: #0b2f6b; font-weight: 800; }
-.poster p { color: var(--ink); }
-.poster-empty { color: #e9dccb; font-style: italic; }
-
-/* ---------- Collections : le cabinet de curiosités ---------- */
-.cabinet {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 1rem;
-  padding: 1rem;
-  border: 10px solid #2a170b;
-  border-radius: 12px;
-  background: repeating-linear-gradient(90deg, #3b2312 0 6px, #43281a 6px 13px, #36200f 13px 20px);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, .7), 0 30px 60px -20px rgba(0, 0, 0, .9);
-}
-.collection-card {
-  display: grid;
-  grid-template-columns: 6rem 1fr;
-  overflow: hidden;
-  border: 3px solid #1e1007;
-  border-radius: 8px;
-  background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, .08) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, #6b4426, #4a2e18);
-  color: var(--ivory);
-  box-shadow: inset 0 2px 0 rgba(255, 220, 170, .2), inset 0 -6px 12px rgba(0, 0, 0, .35);
-}
-.collection-card .card-art {
-  min-height: 100%;
-  border-right: 3px solid #1e1007;
-  background: radial-gradient(circle at 50% 40%, #2b1a0d, #120a04);
-  font-size: 3rem;
-}
-.collection-card .card-body { position: relative; padding: 1.3rem 1.2rem 2.4rem; }
-.collection-card .card-title {
-  display: inline-block;
-  margin-bottom: .7rem;
-  padding: .35rem .8rem;
-  border-radius: 4px;
-  background: linear-gradient(#f1d58a, #a8802f);
-  color: #2a1d05;
-  font: 700 1rem/1.25 var(--font-serif);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .6);
-}
-.collection-card p { color: #f1e6cf; }
-.collection-card .piece-list a { color: var(--yellow-soft); }
-.collection-card .card-body::after {
-  content: "";
-  position: absolute;
-  bottom: .8rem;
-  left: 50%;
-  width: 4rem;
-  height: .9rem;
-  margin-left: -2rem;
-  border-radius: 999px;
-  background: linear-gradient(#f1d58a, #8a6420);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, .6);
-}
 
 /* ---------- Livre d'or : un livre ouvert ---------- */
 .book {
@@ -1107,11 +897,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .pref-contrast .hero, .pref-contrast .section-alt, .pref-contrast .section-gallery, .pref-contrast .site-footer, .pref-contrast .room { background: #000; }
 .pref-contrast .night-bar { background: #000; border-bottom: 2px solid #fff; }
 .pref-contrast a { text-decoration-thickness: 2px; }
-.pref-contrast .exhibit-card, .pref-contrast .poster, .pref-contrast .book-page { background: #fff; filter: none; }
+.pref-contrast .exhibit-card, .pref-contrast .book-page { background: #fff; filter: none; }
 .pref-dys body { font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif; letter-spacing: .05em; word-spacing: .15em; line-height: 1.9; }
 .pref-dys p, .pref-dys li { max-width: 60ch; }
 .pref-no-motion *, .pref-no-motion *::before, .pref-no-motion *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-.pref-no-motion .card:hover, .pref-no-motion .poster, .pref-no-motion .poster:hover, .pref-no-motion .button:hover { transform: none; }
+.pref-no-motion .card:hover, .pref-no-motion .button:hover { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -1142,13 +932,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
   .brand-sub { display: none; }
   .search-form input { width: 7rem; }
   .facade-door span { font-size: .65rem; padding: .35rem .7rem; }
-  .collection-card { grid-template-columns: 1fr; }
-  .collection-card .card-art { min-height: 6rem; border-right: 0; border-bottom: 3px solid #1e1007; }
   .section-block::after { display: none; }
 }
 
 @media print {
-  .sticky-bar, .dots-nav, .prefs, .site-footer, .filters, .speech-controls, [data-revive], .gallery { display: none !important; }
+  .sticky-bar, .dots-nav, .prefs, .site-footer, .filters, [data-revive], .gallery { display: none !important; }
   html.js [data-frise] [data-timeline-list] { display: block !important; }
   body, .section-block, .hero, .room { background: #fff !important; color: #000; }
   a { color: #000; }

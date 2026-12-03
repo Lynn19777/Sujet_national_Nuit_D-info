@@ -2,23 +2,17 @@ from collections import defaultdict
 from itertools import groupby
 
 from django.contrib import messages
-from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.utils import timezone
 
 from .forms import GuestbookForm
 from .models import (
-    Collection,
     Exhibit,
-    Exhibition,
     GuestbookEntry,
-    GuidedTour,
     Memory,
     Origin,
     PRESENT_YEAR,
     Room,
-    TourStop,
     YearChronicle,
 )
 from .paintings import paint_cached
@@ -38,13 +32,7 @@ def landing(request):
     else:
         form = GuestbookForm()
 
-    exhibits = list(
-        Exhibit.objects.select_related("room").prefetch_related(
-            "collections",
-            "exhibitions",
-            Prefetch("tour_stops", queryset=TourStop.objects.select_related("tour")),
-        )
-    )
+    exhibits = list(Exhibit.objects.select_related("room"))
     rooms = list(Room.objects.all())
     by_room = defaultdict(list)
     for exhibit in exhibits:
@@ -62,14 +50,9 @@ def landing(request):
         "count_future": sum(1 for e in exhibits if e.memory == Memory.FUTUR),
         "query": query,
         "results": search_exhibits(exhibits, query),
-        "tours": GuidedTour.objects.prefetch_related(
-            Prefetch("stops", queryset=TourStop.objects.select_related("exhibit"))
-        ),
-        "collections": Collection.objects.prefetch_related("exhibits"),
         "form": form,
         "entries": GuestbookEntry.objects.filter(is_visible=True)[:GUESTBOOK_SIZE],
         **timeline_context(exhibits, rooms, request.GET),
-        **exhibitions_context(),
     }
     return render(request, "museum/landing.html", context)
 
@@ -188,15 +171,3 @@ def build_gallery(years):
                 bay[side]["bay"] = index
                 bay[side]["side"] = side
     return bays
-
-
-def exhibitions_context():
-    now = timezone.now()
-    groups = {status: [] for status in Exhibition.Status.values}
-    for exhibition in Exhibition.objects.prefetch_related("exhibits"):
-        groups[exhibition.status_at(now)].append(exhibition)
-    return {
-        "open_exhibitions": groups[Exhibition.Status.OUVERTE],
-        "upcoming_exhibitions": groups[Exhibition.Status.A_VENIR],
-        "past_exhibitions": groups[Exhibition.Status.TERMINEE],
-    }

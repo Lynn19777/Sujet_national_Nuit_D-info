@@ -1,15 +1,6 @@
 from django.contrib import admin
 
-from .models import (
-    Collection,
-    Exhibit,
-    Exhibition,
-    GuestbookEntry,
-    GuidedTour,
-    Room,
-    TourStop,
-    YearChronicle,
-)
+from .models import Exhibit, GuestbookEntry, Room, YearChronicle
 
 admin.site.site_header = "Musée des réussites de l'Humanité — administration"
 admin.site.site_title = "Musée 2006–2046"
@@ -30,38 +21,6 @@ class ExhibitAdmin(admin.ModelAdmin):
     list_editable = ["is_featured"]
     search_fields = ["title", "summary", "description", "who"]
     prepopulated_fields = {"slug": ["title"]}
-
-
-@admin.register(Collection)
-class CollectionAdmin(admin.ModelAdmin):
-    list_display = ["name", "order"]
-    filter_horizontal = ["exhibits"]
-    prepopulated_fields = {"slug": ["name"]}
-
-
-@admin.register(Exhibition)
-class ExhibitionAdmin(admin.ModelAdmin):
-    list_display = ["title", "kind", "starts_at", "ends_at", "status_label"]
-    list_filter = ["kind"]
-    filter_horizontal = ["exhibits"]
-    prepopulated_fields = {"slug": ["title"]}
-
-    @admin.display(description="statut")
-    def status_label(self, obj):
-        return obj.status_label
-
-
-class TourStopInline(admin.StackedInline):
-    model = TourStop
-    extra = 0
-    autocomplete_fields = ["exhibit"]
-
-
-@admin.register(GuidedTour)
-class GuidedTourAdmin(admin.ModelAdmin):
-    list_display = ["title", "audience", "duration_minutes", "order"]
-    prepopulated_fields = {"slug": ["title"]}
-    inlines = [TourStopInline]
 
 
 @admin.register(YearChronicle)
