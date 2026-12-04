@@ -300,6 +300,13 @@ class SearchTests(TestCase):
         self.assertTrue(results)
         self.assertTrue(all("lépine" in (e.who + e.title + e.summary + e.description).casefold() for e in results))
 
+    def test_search_finds_accented_text_without_accents(self):
+        results = self.client.get(HOME, {"q": "lepine"}).context["results"]
+        self.assertTrue(results)
+        self.assertTrue(
+            any("lépine" in (e.who + e.title + e.summary + e.description).casefold() for e in results)
+        )
+
     def test_search_without_results(self):
         response = self.client.get(HOME, {"q": "zzzzzz"})
         self.assertEqual(response.context["results"], [])

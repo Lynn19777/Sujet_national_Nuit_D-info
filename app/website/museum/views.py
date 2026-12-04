@@ -1,3 +1,4 @@
+import unicodedata
 from collections import defaultdict
 from itertools import groupby
 
@@ -61,12 +62,19 @@ def search_exhibits(exhibits, query):
     """Recherche insensible à la casse, accents compris (« lépine » trouve « Lépine »)."""
     if not query:
         return []
-    needle = query.casefold()
+    needle = _normalize_search_text(query)
+    if not needle:
+        return []
     return [
         exhibit
         for exhibit in exhibits
-        if any(needle in getattr(exhibit, field).casefold() for field in SEARCH_FIELDS)
+        if any(needle in _normalize_search_text(getattr(exhibit, field)) for field in SEARCH_FIELDS)
     ]
+
+
+def _normalize_search_text(value):
+    decomposed = unicodedata.normalize("NFD", value.casefold())
+    return "".join(character for character in decomposed if not unicodedata.combining(character))
 
 
 def timeline_context(exhibits, rooms, params):

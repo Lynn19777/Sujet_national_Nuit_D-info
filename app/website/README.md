@@ -70,6 +70,26 @@ app/website/
 └── requirements.txt
 ```
 
+## Héberger sur Render
+
+Le dépôt contient un Blueprint Render à sa racine (`render.yaml`). Pour créer le site :
+
+1. Pousser le dépôt sur GitHub.
+2. Dans Render, choisir **New + → Blueprint**, connecter le dépôt et sélectionner la branche à héberger.
+3. Vérifier le service `musee-des-reussites-humanite`, puis appliquer le Blueprint. Render installe les dépendances,
+   rassemble les fichiers statiques, applique les migrations et lance Gunicorn.
+4. Attendre la fin du déploiement et ouvrir l'URL `onrender.com` indiquée par Render.
+
+Le Blueprint active le mode production, génère la clé Django secrète et configure un seul worker pour limiter
+l'utilisation mémoire du service gratuit. Le nom d'hôte Render et l'origine CSRF HTTPS sont ajoutés automatiquement.
+Pour un domaine personnalisé, définir `DJANGO_ALLOWED_HOSTS` (noms d'hôte séparés par des virgules) et
+`DJANGO_CSRF_TRUSTED_ORIGINS` (origines complètes, par exemple `https://exemple.fr`).
+
+**Limite de stockage :** le site utilise SQLite. Le contenu du musée est rechargé par les migrations, mais les
+messages du livre d'or et les comptes créés dans `/admin/` peuvent être perdus lorsque Render redémarre ou redéploie
+le service gratuit, dont le disque n'est pas persistant. Pour conserver ces données, il faudra configurer une base
+PostgreSQL ou un disque persistant Render avant d'ouvrir le site au public.
+
 ## Choix techniques
 
 - **Galerie du Temps** (`templates/museum/sections/frise.html`, `static/museum/css/gallery.css`, `static/museum/js/gallery.js`) :

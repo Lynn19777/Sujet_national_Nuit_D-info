@@ -36,6 +36,7 @@
     document.querySelectorAll("main, header, footer").forEach(el => el.animate(frames, { duration: time }));
   }
   function tremble(el) {
+    if (still) return;
     el.classList.remove("tremble");
     void el.offsetWidth;
     el.classList.add("tremble");
@@ -44,7 +45,7 @@
   // ---------- Intro ----------
   const intro = add(`<div id="intro">
     <div id="grow"><div id="spinWrap"><div id="ring"></div><div id="icon">🌙</div></div></div>
-    <button id="click">Click here</button><button id="skip">Visiter sans jouer</button></div>`);
+    <button id="click">Cliquez ici</button><button id="skip">Visiter sans jouer</button></div>`);
   document.body.style.overflow = "hidden";
   intro.querySelector("#skip").onclick = () => { intro.remove(); document.body.style.overflow = ""; };
   let clicks = 0;
@@ -58,7 +59,7 @@
     } else { // size stops at 3, next click enters
       intro.remove();
       document.body.style.overflow = "";
-      scrollTo({ top: 0, behavior: "instant" });
+      scrollTo({ top: 0, behavior: still ? "auto" : "instant" });
       start();
     }
   };
@@ -123,7 +124,7 @@
       touched.add(el);
       const r = el.getBoundingClientRect();
       el.classList.add("broken");
-      for (let i = 0; i < 80; i++) {
+      for (let i = 0; i < (still ? 0 : 32); i++) {
         const b = add(`<i class="bit"></i>`);
         b.style.left = r.left + Math.random() * r.width + "px";
         b.style.top = r.top + Math.random() * r.height + "px";
@@ -199,7 +200,7 @@
           const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 5;
           if (atEnd) return finale();
           if (now - lastScroll > 500) {
-            scrollBy({ top: innerHeight * 0.8, behavior: "smooth" });
+            scrollBy({ top: innerHeight * 0.8, behavior: still ? "auto" : "smooth" });
             lastScroll = now;
           }
         }
