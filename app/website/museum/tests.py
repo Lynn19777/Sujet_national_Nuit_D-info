@@ -1,3 +1,4 @@
+import re
 from types import SimpleNamespace
 
 from django.test import TestCase
@@ -8,7 +9,6 @@ from .paintings import paint
 HOME = "/"
 SECTIONS = [
     "accueil",
-    "casino",
     "salles",
     "frise",
     "livre-d-or",
@@ -70,29 +70,62 @@ class LandingPageTests(TestCase):
             with self.subTest(anchor=target):
                 self.assertIn(f'id="{target}"', html)
 
+    def test_top_countdown_bar_is_removed_but_navigation_remains(self):
+        self.assertNotContains(self.response, 'id="memory-bar"')
+        self.assertNotContains(self.response, 'class="night-bar')
+        self.assertNotContains(self.response, "La Nuit a commencé depuis")
+        self.assertContains(self.response, '<header class="navbar">')
+        self.assertContains(self.response, 'href="#salles"')
+
     def test_future_exhibits_are_labelled_as_fiction(self):
         exhibit = Exhibit.objects.filter(memory=Memory.FUTUR).first()
         self.assertContains(self.response, f'data-revive="{exhibit.slug}"')
         self.assertContains(self.response, "Souvenir du futur")
 
-    def test_casino_roulette_recommends_a_real_museum_exhibit(self):
-        exhibit = Exhibit.objects.select_related("room").first()
-        self.assertContains(self.response, 'id="casino"')
-        self.assertContains(self.response, 'data-casino-spin')
-        self.assertContains(self.response, 'data-casino-rating="yes"')
-        self.assertContains(self.response, 'data-casino-rating="no"')
-        self.assertContains(self.response, 'data-casino-sectors')
-        self.assertContains(self.response, 'data-casino-inventory')
-        self.assertContains(self.response, "peintures en jeu")
-        self.assertContains(self.response, 'data-casino-exhibit', count=Exhibit.objects.count())
-        self.assertNotContains(self.response, 'data-casino-tokens')
-        self.assertNotContains(self.response, "jetons")
-        self.assertContains(
-            self.response,
-            f'data-casino-slug="{exhibit.slug}" data-casino-theme="{exhibit.room.theme}" data-casino-room="{exhibit.room.name}"',
-        )
-        self.assertContains(self.response, "Aucun achat ni argent réel")
-        self.assertContains(self.response, "bayésien")
+    def test_casino_keeps_popup_demos_without_the_mockup_gallery(self):
+        self.assertNotContains(self.response, "Interfaces et mini-jeux de démonstration")
+        self.assertNotContains(self.response, "casino-prototype-grid")
+        self.assertContains(self.response, 'data-casino-popup-game="captcha"')
+        self.assertContains(self.response, 'data-casino-popup-game="cookies"')
+        self.assertContains(self.response, 'data-casino-popup-game="plinko"')
+        self.assertContains(self.response, 'aria-modal="false"')
+        self.assertContains(self.response, 'data-plinko-drop')
+        self.assertContains(self.response, 'data-plinko-pocket="5"')
+        self.assertContains(self.response, 'data-casino-popup-skip')
+        self.assertContains(self.response, "Un seul jeu apparaît à votre arrivée")
+        self.assertContains(self.response, "Un mini-jeu va s'ouvrir à votre arrivée")
+        self.assertContains(self.response, "toutes les cinq minutes")
+        self.assertContains(self.response, "dans un coin de l'écran")
+        self.assertContains(self.response, 'data-casino-popup-countdown')
+        self.assertContains(self.response, "captcha-widget")
+        self.assertContains(self.response, 'data-captcha-stage="images"')
+        self.assertContains(self.response, 'data-captcha-stage="plinko" hidden')
+        self.assertContains(self.response, "Sélectionnez toutes les images avec une étoile")
+        self.assertContains(self.response, 'data-captcha-verify')
+        self.assertEqual(self.response.content.decode().count("data-captcha-cell="), 9)
+        self.assertContains(self.response, 'data-captcha-plinko-field')
+        self.assertContains(self.response, "Atteignez 100 crédits pour valider")
+        self.assertContains(self.response, 'data-captcha-balance>10</span>')
+        self.assertContains(self.response, 'data-captcha-bet')
+        self.assertContains(self.response, 'min="1" max="10" step="1" value="1"')
+        self.assertContains(self.response, 'data-captcha-drop')
+        self.assertContains(self.response, 'data-captcha-restart')
+        for multiplier in ["0.5", "2", "3", "5"]:
+            self.assertContains(self.response, f'data-captcha-pocket="{multiplier}"')
+        payouts = re.findall(r'<span data-captcha-pocket="([^"]+)">', self.response.content.decode())
+        self.assertEqual(payouts, ["0.5", "2", "3", "5", "3", "2", "0.5"])
+        self.assertEqual(payouts, list(reversed(payouts)))
+        self.assertNotContains(self.response, 'data-captcha-pocket="0.3"')
+        self.assertContains(self.response, "Tout accepter")
+        self.assertContains(self.response, 'data-cookie-choice="accept"')
+        self.assertContains(self.response, 'data-cookie-choice="reject"')
+        self.assertContains(self.response, 'data-cookie-toss-dialog')
+        self.assertContains(self.response, 'data-cookie-guess="pile"')
+        self.assertContains(self.response, 'data-cookie-guess="face"')
+        self.assertContains(self.response, 'class="cookie-coin-face cookie-coin-face-front"')
+        self.assertContains(self.response, 'class="cookie-coin-face cookie-coin-face-back"')
+        self.assertNotContains(self.response, 'data-casino-coin')
+        self.assertContains(self.response, "Aucun cookie ni choix ne sera enregistré")
 
     def test_old_separate_pages_are_gone(self):
         for url in ["/salles/", "/frise/", "/visites/", "/reussites/crispr-cas9/", "/livre-d-or/"]:

@@ -12,8 +12,8 @@ haut de l'écran, mène à chaque section par une ancre.
 | --- | --- |
 | Salles thématiques | `#salles` : six salles (Cosmos, Vivant, Planète, Numérique, Vivre ensemble, Cabinet des curiosités) ; chaque pièce se déplie avec « En savoir plus » |
 | Inventions de 2006 à 2046 | `#frise` : la **Galerie du Temps**, un couloir de musée en 3D. Chaque année est un tableau génératif accroché aux murs ; on clique pour avancer sous la verrière. Survolé, un tableau se décolle du mur ; cliqué, il vient remplir l'écran et ouvre son cartel : ce qui se passait cette année-là, ses réussites, **la Nuit de l'Info de l'année** (édition, sujet, participants, équipes, sites, défis, source officielle) et ce qu'on pouvait en attendre. Une faille temporelle sépare l'histoire vérifiée de l'aile des souvenirs du futur. Vue liste disponible (et utilisée sans JavaScript). |
-| Roulette de découvertes (défi CGI) | `#casino` : une roulette gratuite comporte une case par réussite du musée ; les avis facultatifs apprennent au modèle bayésien à personnaliser les tirages par peinture. Aucun achat ni argent réel. |
-| « Vos souvenirs du futur s'effacent » | Barre de progression jusqu'à 8 h 01 ; les illustrations des pièces futures pâlissent et peuvent être ravivées |
+| Roulette de découvertes (défi CGI) | `#casino` : une roulette gratuite comporte une case par réussite du musée ; les avis facultatifs apprennent au modèle bayésien à personnaliser les tirages par peinture. Un seul popup non bloquant s'affiche à l'arrivée ; le CAPTCHA, la pièce et le Plinko alternent ensuite toutes les cinq minutes, un à la fois. Le CAPTCHA commence par une sélection d'images, puis passe à un défi Plinko à 10 crédits ; les sept cases sont symétriques (0,5×, 2×, 3×, 5× au centre, puis le miroir) pour atteindre 100 crédits. Les billes rebondissent sur des rangées triangulaires de chevilles et plusieurs peuvent être lancées simultanément. Le panneau de cookies propose accepter ou refuser, puis un tirage Pile ou Face au centre avec arrière-plan flouté ; ses deux faces sont des médaillons SVG originaux. Tout reste une démonstration : aucun cookie ni consentement n'est enregistré. Un solde insuffisant permet de recommencer, et tous les panneaux restent ignorables. Aucun véritable contrôle de sécurité, cookie, consentement ou publicité n'est utilisé. Aucun achat ni argent réel. |
+| « Vos souvenirs du futur s'effacent » | Les illustrations des pièces futures pâlissent et peuvent être ravivées |
 | Accessible au plus grand nombre | `#accessibilite` : préférences d'affichage, navigation clavier, contraste AA, fonctionne sans JavaScript |
 
 Aussi sur la page : recherche (`/?q=…#recherche`), livre d'or modéré (`#livre-d-or`) et présentation (`#a-propos`).
@@ -95,7 +95,18 @@ app/website/
   `static/museum/css/casino.css`) : chaque case numérotée correspond à une réussite précise du musée.
   Un bandit bayésien (échantillonnage de Thompson par peinture) met à jour les tirages à partir des avis facultatifs ;
   la roue s'arrête sur la peinture sélectionnée et son numéro. Les préférences restent dans `localStorage`,
-  sans compte ni appel réseau. Aucun achat ni argent réel.
+  sans compte ni appel réseau. Le CAPTCHA commence par une grille d'images, puis révèle le Plinko à 10 crédits ;
+  la mise par bille est réglable, les sept cases sont symétriques (0,5×, 2×, 3×, 5× au centre, puis
+  le miroir) et il faut atteindre 100 crédits
+  pour réussir. Plusieurs billes peuvent être lancées simultanément et rebondissent sous l'effet de la gravité sur
+  une disposition triangulaire de chevilles. Un solde trop faible permet de recommencer. Le panneau de cookies propose
+  accepter ou refuser, puis ouvre un tirage Pile ou Face centré sur un médaillon à deux faces, avec arrière-plan flouté ;
+  aucun consentement n'est enregistré. À l'arrivée, seul le CAPTCHA apparaît ; le CAPTCHA, la pièce et un Plinko
+  publicitaire alternent ensuite toutes les cinq minutes, un à la fois, avec un compte à rebours visible. Les panneaux
+  non bloquants apparaissent dans les coins inférieurs
+  gauche ou droit et se ferment par réussite, Échap ou le lien « Ignorer et fermer ». Les jeux respectent la préférence
+  de réduction des mouvements. Le CAPTCHA ne protège rien, le
+  panneau de cookies n'enregistre aucun consentement et aucune publicité n'est diffusée. Aucun achat ni argent réel.
 - **Tableaux génératifs** (`museum/paintings.py`) : un SVG unique par année, composé selon la salle dominante
   (nocturne cosmique, étude organique, paysage, composition néo-plastique, ronde, surréalisme) et tiré d'un
   générateur initialisé par l'année, donc identique à chaque visite. Les années du futur ont des aurores et se brouillent.

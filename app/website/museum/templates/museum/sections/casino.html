@@ -55,5 +55,231 @@
     </div>
 
     <p class="casino-explainer"><strong>Une IA qui apprend, pas une boîte noire :</strong> chaque case est une peinture précise. Un modèle bayésien apprend de vos avis sur les œuvres et ajuste les prochains tirages, tout en gardant chaque réussite possible. Vos préférences restent dans ce navigateur et ne quittent jamais votre appareil. Aucun achat ni argent réel.</p>
+
+    <p class="casino-popup-note">Un seul jeu apparaît à votre arrivée ; ensuite, le CAPTCHA, le pile-ou-face et le Plinko alternent toutes les cinq minutes, un à la fois. Ces démos facultatives apparaissent dans un coin de l'écran et peuvent être ignorées.</p>
+    <p class="casino-popup-countdown" data-casino-popup-countdown role="status" aria-live="off">Un mini-jeu va s'ouvrir à votre arrivée.</p>
+
+    <dialog class="casino-popup" data-casino-popup aria-labelledby="casino-popup-title" aria-modal="false">
+      <div class="casino-popup-inner">
+        <p class="casino-popup-tag" data-casino-popup-tag>Défi du musée · démonstration</p>
+        <h3 id="casino-popup-title" data-casino-popup-title></h3>
+
+        <section class="casino-popup-game" data-casino-popup-game="captcha" aria-labelledby="casino-popup-title" hidden>
+          <div class="captcha-widget">
+            <div class="captcha-stage captcha-image-stage" data-captcha-stage="images">
+              <header class="captcha-widget-head">
+                <div>
+                  <p class="captcha-widget-label">Vérification anti-robot</p>
+                  <p id="captcha-image-prompt">Sélectionnez toutes les images avec une étoile</p>
+                </div>
+                <svg class="captcha-shield" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M24 3 41 9v12c0 11-7 19-17 24C14 40 7 32 7 21V9z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                  <path d="m16 24 5 5 11-12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+                </svg>
+              </header>
+              <div class="captcha-image-grid" data-captcha-grid role="group" aria-labelledby="captcha-image-prompt">
+                <button type="button" data-captcha-cell="0" aria-label="Image 1 : lune" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#17284b"/><circle cx="66" cy="27" r="18" fill="#f3c86b"/><circle cx="73" cy="21" r="17" fill="#17284b"/><circle cx="20" cy="17" r="1.5" fill="#fff"/><circle cx="38" cy="49" r="1.5" fill="#fff"/><path d="M0 58q24-18 48 0t48 0v14H0z" fill="#253b68"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="1" aria-label="Image 2 : feuille" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#315c52"/><path d="M21 57Q31 13 77 13 74 53 34 57" fill="#a5cb83"/><path d="M20 62 68 23" fill="none" stroke="#e1edaf" stroke-width="3"/><path d="M41 45 38 29M52 36l1-15M38 48l-15-2" stroke="#5b875f" stroke-width="2"/><circle cx="78" cy="56" r="14" fill="#58806a" opacity=".7"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="2" aria-label="Image 3 : étoile" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#33496c"/><circle cx="17" cy="18" r="2" fill="#d9e8ff"/><circle cx="77" cy="51" r="2" fill="#d9e8ff"/><path d="m48 9 9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="#ffd66e" stroke="#fff1b7" stroke-width="2"/><circle cx="77" cy="17" r="1.5" fill="#fff"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="3" aria-label="Image 4 : paysage" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#db9774"/><circle cx="70" cy="22" r="11" fill="#ffd37a"/><path d="m0 53 26-28 19 20 16-17 35 29v15H0z" fill="#566d69"/><path d="m0 60 35-13 22 12 23-10 16 8v15H0z" fill="#354d58"/><path d="M0 67q24-5 48 0t48 0" fill="none" stroke="#a9c5b5" stroke-width="2"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="4" aria-label="Image 5 : étoile" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#55385f"/><path d="M0 55q25-14 48 0t48 0v17H0z" fill="#81516d"/><circle cx="20" cy="17" r="2" fill="#eadbff"/><circle cx="76" cy="21" r="1.5" fill="#eadbff"/><path d="m48 8 8 17 19 3-14 13 4 19-17-10-17 10 4-19-14-13 19-3z" fill="#ffe18b" stroke="#fff4cc" stroke-width="2"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="5" aria-label="Image 6 : globe" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#477c91"/><circle cx="48" cy="36" r="26" fill="#80c7ce"/><path d="m29 19 9 2 3 8-7 5-2 8-7-5-3-9zm23 3 10-5 8 8-4 8-9 2-4-5zm-4 17 9-5 8 5-2 12-9 8-5-9z" fill="#3c785d"/><path d="M23 35q25-14 50 0M27 48q21 10 42 0" fill="none" stroke="#d3f0e2" stroke-width="1.5" opacity=".8"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="6" aria-label="Image 7 : télescope" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#706b83"/><circle cx="73" cy="18" r="9" fill="#efcf83"/><path d="m19 26 37-13 8 17-37 14z" fill="#d59d55" stroke="#f3d89e" stroke-width="2"/><path d="m18 25 8 21m30-33 8 17M41 40 32 66m14-31 13 31m-16-15h14" fill="none" stroke="#303b50" stroke-linecap="round" stroke-width="4"/><path d="M0 57h96v15H0z" fill="#4a5269"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="7" aria-label="Image 8 : palette de peinture" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#bd747e"/><path d="M48 13C28 13 14 25 14 41c0 14 12 22 27 18 7-2 8-8 5-12-2-3-1-6 4-6h10c13 0 22-8 22-17 0-7-13-11-34-11z" fill="#f2d5a0"/><circle cx="34" cy="30" r="4" fill="#4c8290"/><circle cx="51" cy="24" r="4" fill="#ba5261"/><circle cx="67" cy="29" r="4" fill="#678f68"/><circle cx="31" cy="45" r="4" fill="#e49c48"/></svg>
+                </button>
+                <button type="button" data-captcha-cell="8" aria-label="Image 9 : planète à anneaux" aria-pressed="false">
+                  <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" fill="#36506b"/><circle cx="48" cy="35" r="18" fill="#cf8c63"/><ellipse cx="48" cy="35" rx="38" ry="11" fill="none" stroke="#f0d7a1" stroke-width="5" transform="rotate(-18 48 35)"/><path d="M32 21q16 12 32 0M31 49q17-12 34 0" fill="none" stroke="#e6b287" stroke-width="3"/><circle cx="15" cy="17" r="2" fill="#fff"/><circle cx="81" cy="55" r="1.5" fill="#fff"/></svg>
+                </button>
+              </div>
+              <button type="button" class="button button-primary captcha-verify" data-captcha-verify>Vérifier</button>
+            </div>
+
+            <div class="captcha-stage captcha-plinko-stage" data-captcha-stage="plinko" hidden>
+            <header class="captcha-widget-head">
+              <div>
+                <p id="captcha-instructions">Atteignez 100 crédits pour valider.</p>
+              </div>
+              <svg class="captcha-shield" viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M24 3 41 9v12c0 11-7 19-17 24C14 40 7 32 7 21V9z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="m16 24 5 5 11-12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+              </svg>
+            </header>
+            <div class="captcha-bank">
+              <div><span>Solde</span><strong><span data-captcha-balance>10</span><small>crédits</small></strong></div>
+              <div class="captcha-target"><span>Objectif</span><strong>100</strong></div>
+            </div>
+            <progress class="captcha-progress" data-captcha-progress value="10" max="100" aria-label="Progression vers 100 crédits"></progress>
+            <div class="plinko-board captcha-plinko-board">
+              <div class="plinko-peg-field" data-captcha-plinko-field aria-hidden="true">
+                <div class="plinko-peg-row"><i></i><i></i><i></i></div>
+                <div class="plinko-peg-row"><i></i><i></i><i></i><i></i></div>
+                <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="plinko-pockets captcha-pockets" aria-label="Multiplicateurs de gain">
+                <span data-captcha-pocket="0.5">0,5×</span>
+                <span data-captcha-pocket="2">2×</span>
+                <span data-captcha-pocket="3">3×</span>
+                <span data-captcha-pocket="5">5×</span>
+                <span data-captcha-pocket="3">3×</span>
+                <span data-captcha-pocket="2">2×</span>
+                <span data-captcha-pocket="0.5">0,5×</span>
+              </div>
+            </div>
+            <div class="captcha-wager-row">
+              <label for="captcha-wager">Mise <span>en crédits</span></label>
+              <input id="captcha-wager" type="number" min="1" max="10" step="1" value="1" inputmode="numeric" data-captcha-bet>
+              <button type="button" class="button button-primary" data-captcha-drop>Parier et lancer</button>
+            </div>
+            <p class="captcha-wager-hint">Retour = mise × multiplicateur.</p>
+            <button type="button" class="button button-ghost captcha-restart" data-captcha-restart hidden>Recommencer avec 10 crédits</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="casino-popup-game" data-casino-popup-game="cookies" aria-labelledby="casino-popup-title" hidden>
+          <div class="cookie-consent-card">
+            <div class="cookie-brand-row">
+              <svg class="cookie-brand-icon" viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M26 5a8 8 0 0 0 11 10 17 17 0 1 1-15-11" fill="#c98735" stroke="#925a28" stroke-width="2"/>
+                <circle cx="17" cy="22" r="2" fill="#70441f"/><circle cx="27" cy="31" r="2" fill="#70441f"/><circle cx="19" cy="34" r="1.5" fill="#70441f"/>
+              </svg>
+              <span>Musée des réussites</span>
+              <span class="cookie-demo-badge">DÉMO</span>
+            </div>
+            <p>Cette bannière illustre une demande de cookies. Aucun cookie ni choix ne sera enregistré.</p>
+            <div class="cookie-consent-actions">
+              <button type="button" class="button button-primary" data-cookie-choice="accept">Tout accepter</button>
+              <button type="button" class="button button-ghost" data-cookie-choice="reject">Tout refuser</button>
+            </div>
+            <p class="cookie-demo-note">Démo uniquement : aucun choix ni cookie ne sera enregistré.</p>
+          </div>
+        </section>
+
+        <section class="casino-popup-game" data-casino-popup-game="plinko" aria-labelledby="casino-popup-plinko-title" hidden>
+          <h4 id="casino-popup-plinko-title">Le détour Plinko</h4>
+          <p>Faites tomber la bille. Atteignez la case 5 pour fermer cette publicité fictive. Aucune publicité réelle n'est diffusée.</p>
+          <div class="plinko-board" data-plinko-board>
+            <div class="plinko-peg-field" aria-hidden="true">
+              <div class="plinko-peg-row"><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="plinko-peg-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="plinko-pockets" data-plinko-pockets>
+              <span data-plinko-pocket="1">1</span><span data-plinko-pocket="2">2</span><span data-plinko-pocket="3">3</span><span data-plinko-pocket="4">4</span><span data-plinko-pocket="5">5</span>
+            </div>
+          </div>
+          <button type="button" class="button button-primary" data-plinko-drop>Lancer la bille</button>
+        </section>
+
+        <p class="casino-popup-status" data-casino-popup-status role="status" aria-live="polite"></p>
+        <a class="casino-popup-skip" href="#casino" data-casino-popup-skip>Ignorer et fermer</a>
+      </div>
+    </dialog>
+
+    <dialog class="cookie-toss-dialog" data-cookie-toss-dialog aria-labelledby="cookie-toss-title">
+      <div class="cookie-toss-panel">
+        <p class="cookie-toss-eyebrow">Défi de confidentialité · simulation</p>
+        <h2 id="cookie-toss-title">Pile ou face ?</h2>
+        <p class="cookie-toss-prompt">Choisissez le côté qui, selon vous, apparaîtra après le lancer.</p>
+        <div class="cookie-toss-choices" role="group" aria-label="Choisissez pile ou face">
+          <button type="button" data-cookie-guess="pile" aria-pressed="false">
+            <span>Pile</span><small>Le profil gravé</small>
+          </button>
+          <button type="button" data-cookie-guess="face" aria-pressed="false">
+            <span>Face</span><small>Le pavillon du musée</small>
+          </button>
+        </div>
+        <div class="cookie-coin-stage" aria-hidden="true">
+          <div class="cookie-coin-shadow" data-cookie-coin-shadow></div>
+          <div class="cookie-coin-motion" data-cookie-coin-motion>
+            <div class="cookie-coin-rotor" data-cookie-coin-rotor>
+              <svg class="cookie-coin-face cookie-coin-face-front" viewBox="0 0 200 200">
+                <defs>
+                  <radialGradient id="coin-pile-gold" cx="34%" cy="28%" r="76%">
+                    <stop offset="0" stop-color="#fff0b0"/>
+                    <stop offset=".42" stop-color="#d8a84f"/>
+                    <stop offset="1" stop-color="#81551b"/>
+                  </radialGradient>
+                  <linearGradient id="coin-pile-ink" x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="#70441c"/>
+                    <stop offset="1" stop-color="#3d2c20"/>
+                  </linearGradient>
+                  <pattern id="coin-pile-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                    <path d="M0 0v6" stroke="#fff0b0" stroke-opacity=".16" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <circle cx="100" cy="100" r="97" fill="#523718" stroke="#f4d47b" stroke-width="2"/>
+                <circle cx="100" cy="100" r="91" fill="url(#coin-pile-gold)" stroke="#704719" stroke-width="2"/>
+                <circle cx="100" cy="100" r="83" fill="url(#coin-pile-hatch)" stroke="#f5dc98" stroke-width="1.5"/>
+                <circle cx="100" cy="100" r="77" fill="none" stroke="#78501e" stroke-width="1.4" stroke-dasharray="1.5 3.6"/>
+                <path d="M100 28 104 37 114 33 115 43 125 43 122 53 131 58 124 66 130 74 119 78 121 89 110 88 106 98 97 91 89 98 84 88 73 91 74 80 63 77 69 68 61 61 71 55 68 45 79 46 83 36 92 42Z" fill="#fff0b0" opacity=".18"/>
+                <path d="M54 132c8-9 13-21 13-34 0-19 12-34 31-37 18-3 34 8 37 25 2 10-1 19-7 27 3 6 8 9 15 11l-3 7-14 3c-3 9 0 17 8 24H63z" fill="url(#coin-pile-ink)" stroke="#f8dfa0" stroke-width="2.3" stroke-linejoin="round"/>
+                <path d="M68 79c4-17 16-28 31-29 12-1 21 5 26 15-10-5-21-5-30 1-8 5-11 13-11 25-6-4-11-8-16-12zm6 6 13 3-10 5 10 3-8 4 12 3" fill="#342719" stroke="#342719" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M73 122c9-7 17-11 25-12 10 0 20 4 28 12m-48 18c13-6 28-7 45-3" fill="none" stroke="#d4a857" stroke-width="2"/>
+                <path d="M47 100c-6-12-7-25-3-38m109 76c7-12 10-25 8-39M52 67l-9-8m13-3-7-11m98 93 9 9m-12-2 7 11" fill="none" stroke="#714b1e" stroke-width="2"/>
+                <text x="100" y="167" fill="#fff0b0" font-family="Georgia,serif" font-size="12" font-weight="700" letter-spacing="3" text-anchor="middle">PILE · 2026</text>
+                <path d="M61 176h78" stroke="#f4d47b" stroke-width="1"/>
+              </svg>
+              <svg class="cookie-coin-face cookie-coin-face-back" viewBox="0 0 200 200">
+                <defs>
+                  <radialGradient id="coin-face-gold" cx="34%" cy="28%" r="76%">
+                    <stop offset="0" stop-color="#ffe9a7"/>
+                    <stop offset=".45" stop-color="#c99440"/>
+                    <stop offset="1" stop-color="#75491b"/>
+                  </radialGradient>
+                  <linearGradient id="coin-face-ink" x1="0" y1="0" x2="0" y2="1">
+                    <stop stop-color="#263d43"/>
+                    <stop offset="1" stop-color="#14282f"/>
+                  </linearGradient>
+                  <pattern id="coin-face-hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+                    <path d="M0 0 7 7M7 0 0 7" stroke="#fff0b0" stroke-opacity=".12" stroke-width=".8"/>
+                  </pattern>
+                </defs>
+                <circle cx="100" cy="100" r="97" fill="#523718" stroke="#f4d47b" stroke-width="2"/>
+                <circle cx="100" cy="100" r="91" fill="url(#coin-face-gold)" stroke="#704719" stroke-width="2"/>
+                <circle cx="100" cy="100" r="83" fill="url(#coin-face-hatch)" stroke="#f5dc98" stroke-width="1.5"/>
+                <circle cx="100" cy="100" r="77" fill="none" stroke="#78501e" stroke-width="1.4" stroke-dasharray="1.5 3.6"/>
+                <path d="M49 138V89l51-33 51 33v49h-13V96l-38-25-38 25v42z" fill="url(#coin-face-ink)" stroke="#fff0b0" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M63 139V99h74v40m-82 0h90M72 138v-26h13v26m9 0v-26h13v26m9 0v-26h13v26" fill="none" stroke="#e9c778" stroke-width="3"/>
+                <path d="M91 96h18V80H91zM96 84h8" fill="#fff0b0"/>
+                <path d="M44 145h112m-99 7h86M55 158h90" stroke="#76501f" stroke-width="2"/>
+                <path d="M52 76 41 68m107 8 11-8M53 63l-5-12m99 12 5-12" fill="none" stroke="#78501e" stroke-width="2"/>
+                <path d="m100 35 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#fff0b0" stroke="#83591f" stroke-width="1"/>
+                <text x="100" y="177" fill="#fff0b0" font-family="Georgia,serif" font-size="12" font-weight="700" letter-spacing="3" text-anchor="middle">FACE · 2026</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <p class="cookie-toss-status" data-cookie-toss-status role="status" aria-live="polite">Choisissez pile ou face pour commencer.</p>
+        <div class="cookie-toss-actions">
+          <button type="button" class="button button-primary" data-cookie-flip disabled>Lancer la pièce</button>
+          <button type="button" class="button button-primary" data-cookie-continue hidden>Continuer</button>
+          <button type="button" class="button button-ghost" data-cookie-toss-cancel>Annuler</button>
+        </div>
+      </div>
+    </dialog>
   </div>
 </section>

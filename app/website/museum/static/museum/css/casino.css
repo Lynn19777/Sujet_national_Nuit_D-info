@@ -150,6 +150,169 @@
 .casino-rating .button { padding: .55rem .8rem; font-size: .82rem; }
 .casino-explainer { max-width: 62rem; margin: 1.5rem auto 0; padding: 1rem 1.25rem; border-left: 3px solid var(--yellow); background: rgba(255, 255, 255, .035); color: var(--muted); font-size: .9rem; }
 .casino-explainer strong { color: var(--yellow-soft); }
+.casino-popup-note { max-width: 52rem; margin: 1.5rem auto .25rem; color: var(--muted); font-size: .9rem; text-align: center; }
+.casino-popup-countdown { margin: .35rem auto 0; color: var(--yellow-soft); font: 700 .9rem/1.4 var(--font-mono); text-align: center; }
+.casino-popup-tag { margin: 0 0 .3rem; color: var(--teal); font: 800 .62rem/1.3 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.coin-preview {
+  display: grid;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  margin: .65rem auto .3rem;
+  border: 3px double #f5d477;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6db8c, #936824);
+  color: #16231c;
+  font: 900 1.5rem var(--font-mono);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+}
+.casino-popup {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  width: min(18.5rem, calc(100vw - 2rem));
+  max-height: min(72vh, 34rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 210, 63, .55);
+  border-radius: 15px;
+  background: linear-gradient(155deg, #10243a, #071226 80%);
+  color: var(--text);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .5), 0 0 22px rgba(255, 210, 63, .12);
+}
+.casino-popup[open] { animation: casino-popup-arrive .24s ease-out both; }
+@keyframes casino-popup-arrive {
+  from { opacity: 0; transform: translateY(1rem) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.casino-popup-inner { padding: .8rem 1rem .65rem; text-align: center; }
+.casino-popup h3 { margin: 0 0 .55rem; color: var(--yellow-soft); font: 700 1.15rem/1.2 var(--font-serif); }
+.casino-popup h4 { margin: .15rem 0 .4rem; color: #e9f6f8; font: 700 1rem/1.25 var(--font-serif); }
+.casino-popup-game > p { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.casino-popup-game[hidden] { display: none; }
+.casino-popup.is-captcha {
+  right: auto;
+  left: 1rem;
+  border-color: #b7c8df;
+  background: #f7f9fc;
+  color: #192b45;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .38);
+}
+.is-captcha .casino-popup-inner { padding: .55rem .65rem .45rem; }
+.is-captcha .casino-popup-tag { color: #496581; }
+.is-captcha h3 { margin-bottom: .35rem; color: #18395f; text-align: left; font-size: .96rem; }
+.captcha-widget { padding: .4rem; border: 1px solid #d9e1eb; border-radius: 9px; background: #fff; box-shadow: 0 3px 12px rgba(27, 47, 74, .1); }
+.captcha-stage[hidden] { display: none; }
+.captcha-widget-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .5rem; border-radius: 6px; background: linear-gradient(120deg, #2366aa, #3985c5); color: #fff; text-align: left; }
+.captcha-widget-head p { margin: 0; color: #f1f7ff; font-size: .72rem; line-height: 1.25; }
+.captcha-widget-label { margin-bottom: .12rem !important; font-size: .59rem !important; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.captcha-shield { flex: 0 0 1.65rem; width: 1.65rem; color: #d7ecff; }
+.captcha-image-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .22rem; margin: .4rem 0; }
+.captcha-image-grid button { position: relative; display: block; min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; padding: 0; border: 2px solid transparent; border-radius: 3px; background: #e7edf4; cursor: pointer; }
+.captcha-image-grid button svg { display: block; width: 100%; height: 100%; }
+.captcha-image-grid button[aria-pressed="true"] { border-color: #2580c6; box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #2580c6; }
+.captcha-image-grid button[aria-pressed="true"]::after { position: absolute; top: .12rem; right: .12rem; display: grid; width: 1rem; height: 1rem; place-items: center; border-radius: 50%; background: #176eae; color: #fff; content: "✓"; font: 800 .7rem/1 var(--font-display); }
+.captcha-image-grid button:focus-visible { outline: 3px solid #2580c6; outline-offset: 1px; }
+.captcha-verify { width: 100%; min-height: 2rem; padding: .4rem; border-radius: 5px; font-size: .72rem; }
+.captcha-image-stage.is-incorrect { animation: captcha-shake .36s ease; }
+.captcha-image-stage.is-complete { animation: captcha-reveal .26s ease both; }
+@keyframes captcha-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes captcha-reveal { to { opacity: 0; transform: scale(.97); } }
+.captcha-bank { display: flex; justify-content: space-between; margin: .35rem 0 .2rem; padding: .25rem .45rem; border: 1px solid #e0e6ee; border-radius: 6px; background: #f6f8fb; }
+.captcha-bank > div { display: grid; gap: .05rem; }
+.captcha-bank span { color: #67778b; font: 700 .59rem/1.2 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.captcha-bank strong { color: #18395f; font: 800 .95rem/1.1 var(--font-mono); }
+.captcha-bank strong small { margin-left: .25rem; color: #66758a; font: 600 .58rem/1 var(--font-display); }
+.captcha-bank .captcha-target { text-align: right; }
+.captcha-progress { display: block; width: 100%; height: .4rem; margin: 0 0 .25rem; overflow: hidden; border: 0; border-radius: 99px; background: #e7edf4; accent-color: #2c77b9; }
+.captcha-progress::-webkit-progress-bar { border-radius: 99px; background: #e7edf4; }
+.captcha-progress::-webkit-progress-value { border-radius: 99px; background: linear-gradient(90deg, #3985c5, #2aa97b); transition: width .25s ease; }
+.captcha-progress::-moz-progress-bar { border-radius: 99px; background: linear-gradient(90deg, #3985c5, #2aa97b); }
+.captcha-plinko-board { width: min(100%, 17rem); margin: .25rem auto .35rem; padding: .2rem .4rem .15rem; border-radius: 9px; }
+.captcha-plinko-board .plinko-peg-field { height: 6.1rem; }
+.captcha-plinko-board .plinko-peg-row { gap: clamp(.6rem, 4vw, 1.1rem); }
+.captcha-plinko-board .plinko-peg-row i { width: .3rem; }
+.captcha-plinko-board .plinko-ball { width: .7rem; }
+.plinko-pockets.captcha-pockets { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .12rem; margin-top: .25rem; }
+.plinko-pockets.captcha-pockets span { min-width: 0; padding: .24rem .04rem; border-radius: 4px; font-size: .65rem; letter-spacing: -.04em; text-align: center; white-space: nowrap; }
+.captcha-wager-row { display: grid; grid-template-columns: minmax(2.6rem, auto) 3.8rem minmax(0, 1fr); align-items: end; gap: .35rem; }
+.captcha-wager-row label { display: grid; gap: .1rem; color: #30455f; font: 800 .7rem/1.1 var(--font-display); }
+.captcha-wager-row label span { color: #6b7b8e; font-size: .56rem; font-weight: 600; }
+.captcha-wager-row input { width: 100%; min-width: 0; height: 2.1rem; padding: .3rem; border: 1px solid #bdcad9; border-radius: 5px; background: #fff; color: #1d3148; font: 700 .85rem var(--font-mono); }
+.captcha-wager-row input:focus-visible { outline: 3px solid #4d9ce0; outline-offset: 1px; }
+.captcha-wager-row .button { min-width: 0; min-height: 2.1rem; padding: .35rem .4rem; border-radius: 5px; font-size: .68rem; white-space: nowrap; }
+.captcha-wager-hint { margin: .3rem 0 0; color: #6b7b8e; font-size: .59rem; line-height: 1.3; }
+.captcha-restart { width: 100%; margin-top: .4rem; padding: .45rem; font-size: .72rem; }
+.captcha-restart[hidden] { display: none; }
+.is-captcha .casino-popup-status { margin: .25rem 0 0; color: #344b67; font-size: .72rem; text-align: left; }
+.is-captcha .casino-popup-skip { color: #185ea8; }
+.is-captcha .casino-popup-skip:hover { color: #0e3c70; }
+.casino-popup.is-cookies { right: auto; left: 1rem; width: min(18.5rem, calc(100vw - 2rem)); border-color: #d4dce6; border-radius: 12px; background: #fff; color: #263345; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); }
+.is-cookies .casino-popup-inner { padding: .75rem .85rem .6rem; text-align: left; }
+.is-cookies .casino-popup-tag { color: #68778a; }
+.is-cookies h3 { margin-bottom: .35rem; color: #25364b; font: 700 .95rem/1.25 var(--font-display); }
+.cookie-consent-card { padding-top: .65rem; border-top: 1px solid #e1e6ec; }
+.cookie-brand-row { display: flex; align-items: center; gap: .45rem; color: #45566b; font: 700 .72rem/1.2 var(--font-display); }
+.cookie-brand-icon { flex: 0 0 2rem; width: 2rem; height: 2rem; }
+.cookie-demo-badge { margin-left: auto; padding: .18rem .35rem; border: 1px solid #d8e0e9; border-radius: 999px; color: #69798b; font: 800 .56rem/1 var(--font-mono); letter-spacing: .06em; }
+.cookie-consent-card h4 { margin: .55rem 0 .25rem; color: #1d2e43; font: 700 .98rem/1.25 var(--font-display); }
+.cookie-consent-card > p { margin: .2rem 0 .45rem; color: #58677a; font-size: .74rem; line-height: 1.35; }
+.cookie-consent-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.cookie-consent-actions .button { min-width: 0; min-height: 2.5rem; padding: .55rem .4rem; border-radius: 6px; font-size: .76rem; }
+.cookie-consent-card .cookie-demo-note { margin: .35rem 0 0; color: #768397; font-size: .63rem; }
+.is-cookies .casino-popup-status { min-height: 1.2em; margin: .35rem 0 0; color: #53647a; font-size: .75rem; text-align: left; }
+.cookie-toss-dialog { position: fixed; inset: 0; display: none; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 1rem; overflow: auto; border: 0; background: transparent; color: #f7eed7; }
+.cookie-toss-dialog[open] { display: grid; place-items: center; }
+.cookie-toss-dialog::backdrop { background: rgba(6, 12, 25, .66); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+.cookie-toss-panel { width: min(31rem, 100%); padding: clamp(1.1rem, 4vw, 1.8rem); border: 1px solid rgba(241, 211, 144, .68); border-radius: 20px; background: radial-gradient(ellipse at 50% -10%, rgba(221, 175, 93, .2), transparent 55%), linear-gradient(150deg, #1d2b37, #101923 70%, #18241f); box-shadow: 0 28px 90px rgba(0, 0, 0, .55), inset 0 1px rgba(255, 255, 255, .09); text-align: center; }
+.cookie-toss-dialog[open] .cookie-toss-panel { animation: coin-panel-arrive .3s cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes coin-panel-arrive { from { opacity: 0; transform: translateY(1rem) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.cookie-toss-eyebrow { margin: 0 0 .35rem; color: #d7ba79; font: 800 .66rem/1.3 var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+.cookie-toss-panel h2 { margin: 0; color: #fff1c8; font: 700 clamp(1.55rem, 5vw, 2rem)/1.15 var(--font-serif); }
+.cookie-toss-prompt { max-width: 26rem; margin: .6rem auto 1rem; color: #c8d0d5; font-size: .9rem; line-height: 1.45; }
+.cookie-toss-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; max-width: 25rem; margin: 0 auto; }
+.cookie-toss-choices button { display: grid; min-height: 3.4rem; align-content: center; gap: .18rem; padding: .45rem; border: 1px solid rgba(238, 210, 150, .4); border-radius: 9px; background: rgba(255, 255, 255, .045); color: #f6e8c5; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.cookie-toss-choices button span { font: 800 .9rem/1.1 var(--font-display); }
+.cookie-toss-choices button small { color: #b7c0c6; font-size: .68rem; }
+.cookie-toss-choices button[aria-pressed="true"] { transform: translateY(-2px); border-color: #f1cf7c; background: rgba(221, 175, 93, .17); box-shadow: 0 0 0 2px rgba(241, 207, 124, .12); }
+.cookie-toss-choices button:focus-visible, .cookie-toss-actions .button:focus-visible { outline: 3px solid #f1cf7c; outline-offset: 3px; }
+.cookie-coin-stage { position: relative; display: grid; height: 13.5rem; place-items: center; perspective: 900px; }
+.cookie-coin-shadow { position: absolute; top: calc(50% + 4.2rem); left: 50%; width: 7rem; height: 1.35rem; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .58), transparent 72%); opacity: .58; transform: translateX(-50%) scaleX(1); }
+.cookie-coin-motion { position: relative; z-index: 1; display: grid; width: 9rem; aspect-ratio: 1; place-items: center; transform-style: preserve-3d; will-change: transform; }
+.cookie-coin-rotor { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .68s cubic-bezier(.18, .72, .24, 1); will-change: transform; }
+.cookie-toss-dialog.is-flipping .cookie-coin-rotor { transition: none; }
+.cookie-coin-face { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .48)); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cookie-coin-face-front { transform: translateZ(1px); }
+.cookie-coin-face-back { transform: rotateX(180deg) translateZ(1px); }
+.cookie-toss-status { min-height: 2.5em; max-width: 26rem; margin: 0 auto .9rem; color: #e4d6b7; font-size: .86rem; line-height: 1.4; }
+.cookie-toss-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.cookie-toss-actions .button { min-width: 8.5rem; min-height: 2.6rem; padding: .55rem .9rem; font-size: .82rem; }
+.cookie-toss-actions [hidden] { display: none; }
+.plinko-board { width: min(100%, 19rem); margin: 1rem auto; padding: .65rem .75rem .45rem; border: 1px solid rgba(255, 210, 63, .3); border-radius: 14px; background: linear-gradient(180deg, rgba(4, 10, 23, .85), rgba(13, 48, 42, .8)); }
+.plinko-peg-field { position: relative; display: flex; height: 11.5rem; flex-direction: column; justify-content: space-around; overflow: hidden; }
+.plinko-peg-row { display: flex; justify-content: center; gap: clamp(.75rem, 5vw, 1.5rem); }
+.plinko-peg-row i { width: .38rem; aspect-ratio: 1; border-radius: 50%; background: var(--yellow-soft); box-shadow: 0 0 7px rgba(255, 210, 63, .6); }
+.plinko-ball { position: absolute; top: 0; left: 50%; z-index: 1; width: .85rem; aspect-ratio: 1; border: 1px solid #fff0bd; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fff8df, #f1a925 62%, #9a4f18); box-shadow: 0 0 12px rgba(255, 210, 63, .8); transform: translate(-50%, -50%); transition: none; pointer-events: none; will-change: left, top; }
+.plinko-ball.is-dropping { animation: ball-glint .3s ease-in-out infinite alternate; }
+@keyframes ball-glint { to { box-shadow: 0 0 18px rgba(255, 239, 177, .95); } }
+.plinko-pockets { display: grid; grid-template-columns: repeat(5, 1fr); gap: .2rem; margin-top: .35rem; }
+.plinko-pockets span { padding: .35rem .15rem; border: 1px solid rgba(255, 210, 63, .35); border-radius: 5px; background: rgba(255, 210, 63, .08); color: var(--yellow-soft); font: 800 .8rem var(--font-mono); transition: background .15s, transform .15s, box-shadow .15s; }
+.plinko-pockets span.is-winning { transform: translateY(-3px); background: rgba(255, 210, 63, .38); box-shadow: 0 0 14px rgba(255, 210, 63, .45); }
+.casino-popup button:disabled { cursor: wait; opacity: .65; }
+.casino-popup-status { min-height: 1.2em; margin: .45rem 0 0; color: var(--yellow-soft); font-size: .8rem; font-weight: 700; }
+.casino-popup-skip {
+  display: inline-block;
+  margin-top: .2rem;
+  padding: .25rem .1rem;
+  color: #b7d9ff;
+  font-size: .78rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.casino-popup-skip:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.casino-popup-skip:hover { color: #fff; }
+.is-cookies .casino-popup-skip { color: #2764a4; }
+.is-cookies .casino-popup-skip:hover { color: #163f6d; }
 .section-casino .section-head h2 { color: var(--text); }
 @media (max-width: 58rem) {
   .casino-table { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
@@ -160,8 +323,22 @@
   .casino-wheel-stage { width: min(82vw, 22rem); }
   .casino-result { grid-column: auto; }
   .casino-rating { display: grid; }
+  .casino-popup { inset: auto .5rem .5rem; width: calc(100vw - 1rem); max-height: min(66vh, 31rem); }
+  .casino-popup.is-captcha, .casino-popup.is-cookies { right: .5rem; left: .5rem; }
+  .casino-popup-inner { padding: .65rem; }
+  .cookie-toss-dialog { padding: .5rem; }
+  .cookie-toss-panel { padding: 1rem .85rem; border-radius: 15px; }
+  .cookie-coin-stage { height: 11.5rem; }
+  .cookie-coin-motion { width: 7.5rem; }
+  .cookie-coin-shadow { top: calc(50% + 3.5rem); width: 6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .casino-wheel { transition: none; }
+  .casino-popup[open], .cookie-toss-dialog[open] .cookie-toss-panel, .plinko-ball.is-dropping { animation: none; }
+  .cookie-coin-rotor, .cookie-coin-motion, .cookie-toss-choices button { transition: none; }
+  .plinko-ball, .captcha-progress::-webkit-progress-value { transition: none; }
 }
 .pref-no-motion .casino-wheel { transition: none; }
+.pref-no-motion .casino-popup[open], .pref-no-motion .cookie-toss-dialog[open] .cookie-toss-panel, .pref-no-motion .plinko-ball.is-dropping { animation: none; }
+.pref-no-motion .cookie-coin-rotor, .pref-no-motion .cookie-coin-motion, .pref-no-motion .cookie-toss-choices button { transition: none; }
+.pref-no-motion .plinko-ball, .pref-no-motion .captcha-progress::-webkit-progress-value { transition: none; }

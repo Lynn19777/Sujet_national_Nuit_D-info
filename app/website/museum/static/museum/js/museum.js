@@ -58,7 +58,8 @@
   }
 
   // ---------- Souvenirs du futur qui s'effacent ----------
-  var bar = document.getElementById("memory-bar");
+  var memoryStart = document.body.getAttribute("data-memory-start");
+  var memoryEnd = document.body.getAttribute("data-memory-end");
   var revived = readStore("musee-souvenirs-ravives", []);
 
   function markRevived(slug) {
@@ -87,92 +88,31 @@
   });
   document.addEventListener("museum:content", function () { revived.forEach(markRevived); });
 
-  function formatTime(date) {
-    return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })
-      .replace(":", " h ");
-  }
-
+  var lastPercent = null;
   function updateMemory() {
-    if (!bar) return;
-    var start = new Date(bar.getAttribute("data-start"));
-    var end = new Date(bar.getAttribute("data-end"));
+    if (!memoryStart || !memoryEnd) return;
+    var start = new Date(memoryStart);
+    var end = new Date(memoryEnd);
     var now = new Date();
     var remaining;
-    var status;
 
     if (now < start) {
       remaining = 1;
-      status = "intacts : la Nuit de l'Info n'a pas encore commencé.";
     } else if (now >= end) {
       remaining = 0;
-      status = "effacés au lever du jour… heureusement, le musée les a conservés.";
     } else {
       remaining = (end - now) / (end - start);
-      status = "ils s'effacent peu à peu, jusqu'à " + formatTime(end) + ".";
     }
 
-    // Le compte à rebours bouge chaque seconde, mais l'effacement ne change que d'un pour cent toutes
-    // les neuf minutes environ : on ne touche à la page entière que lorsque la valeur change vraiment.
     var percent = Math.round(remaining * 100);
     if (percent !== lastPercent) {
       lastPercent = percent;
-      bar.querySelector("[data-memory-percent]").textContent = percent + " %";
-      bar.querySelector("[data-memory-status]").textContent = status;
-      bar.querySelector("[data-memory-progress]").value = percent;
       root.style.setProperty("--memory", (percent / 100).toFixed(2));
-    }
-    updateClocks(start, end, now);
-  }
-  var lastPercent = null;
-
-  // Compte à rebours façon « craie », comme sur le site de la Nuit de l'Info : 04h26min22.
-  var since = bar && bar.querySelector("[data-night-elapsed]");
-  var until = bar && bar.querySelector("[data-night-remaining]");
-  var sinceLabel = bar && bar.querySelector("[data-night-since]");
-  var untilLabel = bar && bar.querySelector("[data-night-until]");
-
-  function chalk(element, milliseconds) {
-    var total = Math.max(0, Math.floor(milliseconds / 1000));
-    var parts = [
-      [Math.floor(total / 3600), "h"],
-      [Math.floor(total / 60) % 60, "min"],
-      [total % 60, ""]
-    ];
-    var nodes = [];
-    parts.forEach(function (part) {
-      nodes.push(document.createTextNode(String(part[0]).padStart(2, "0")));
-      if (part[1]) {
-        var unit = document.createElement("span");
-        unit.className = "u";
-        unit.textContent = part[1];
-        nodes.push(unit);
-      }
-    });
-    element.replaceChildren.apply(element, nodes);
-  }
-
-  function updateClocks(start, end, now) {
-    if (!since || !until) return;
-    if (now < start) {
-      sinceLabel.textContent = "La Nuit commence dans";
-      chalk(since, start - now);
-      untilLabel.textContent = "Elle durera";
-      chalk(until, end - start);
-    } else if (now < end) {
-      sinceLabel.textContent = "La Nuit a commencé depuis";
-      chalk(since, now - start);
-      untilLabel.textContent = "Plus que";
-      chalk(until, end - now);
-    } else {
-      sinceLabel.textContent = "La Nuit a duré";
-      chalk(since, end - start);
-      untilLabel.textContent = "Terminée depuis";
-      chalk(until, now - end);
     }
   }
 
   updateMemory();
-  window.setInterval(updateMemory, 1000);
+  window.setInterval(updateMemory, 60000);
 
   var navigation = window.performance.getEntriesByType("navigation")[0];
   var isReload = navigation ? navigation.type === "reload"
