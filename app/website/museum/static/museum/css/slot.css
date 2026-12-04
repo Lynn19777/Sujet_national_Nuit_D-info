@@ -1,0 +1,249 @@
+/* ---------- Mini machine à sous (jouet, en haut à droite) ----------
+   Tout bouge par transform et opacity : le navigateur anime sur la carte graphique, sans repeindre la page.
+   Les mouvements eux-mêmes sont pilotés par slot.js (Web Animations), avec des ressorts plutôt que des à-coups. */
+.slot-dock {
+  --slot-h: 22px;             /* hauteur d'un symbole dans la fenêtre */
+  position: absolute;
+  top: calc(100% + .7rem);
+  right: clamp(.6rem, 2vw, 1.4rem);
+  display: grid;
+  justify-items: center;
+  gap: .3rem;
+  pointer-events: none;       /* seul le bouton capte la souris */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slot {
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 92px;
+  padding: 0 14px 0 0;        /* place pour le levier, à droite */
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+.slot:hover { transform: translateY(-2px) scale(1.05); }
+.slot:active { transform: scale(.97); transition-duration: .12s; }
+.slot:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+/* Le meuble : l'élément qu'on « écrase » à chaque tirage (origine au sol, comme un objet posé). */
+.slot-body {
+  position: absolute;
+  inset: 4px 14px 0 0;
+  display: block;
+  border: 2px solid #3a0710;
+  border-radius: 14px 14px 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 30%),
+    linear-gradient(180deg, #e2324e, #a3122b 60%, #7a0b1f);
+  box-shadow:
+    inset 0 -6px 0 rgba(0, 0, 0, .25),
+    inset 0 2px 0 rgba(255, 255, 255, .35),
+    0 10px 18px -8px rgba(0, 0, 0, .8);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+/* Fronton à ampoules qui clignotent en chenillard. */
+.slot-marquee {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  right: 7px;
+  display: flex;
+  justify-content: space-between;
+  height: 8px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: #3a0710;
+}
+.slot-marquee i {
+  width: 6px;
+  height: 6px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #ffe48a;
+  box-shadow: 0 0 6px #ffd23f;
+  opacity: .3;
+  animation: slot-chase 1.6s ease-in-out infinite;
+}
+.slot-marquee i:nth-child(2) { animation-delay: .2s; }
+.slot-marquee i:nth-child(3) { animation-delay: .4s; }
+.slot-marquee i:nth-child(4) { animation-delay: .6s; }
+.slot-marquee i:nth-child(5) { animation-delay: .8s; }
+@keyframes slot-chase { 0%, 100% { opacity: .3; } 30% { opacity: 1; } }
+/* Pendant le tirage, et plus encore quand deux symboles égaux attendent le troisième, tout s'accélère. */
+.slot-dock.is-spinning .slot-marquee i { animation-duration: .5s; }
+.slot-dock.is-teasing .slot-marquee i { animation-duration: .25s; background: #fff; }
+.slot-dock.is-win .slot-marquee i { animation: slot-flash .18s steps(2) 8; }
+@keyframes slot-flash { 0% { opacity: 1; } 100% { opacity: .2; } }
+
+/* La fenêtre : trois rouleaux de papier crème, ombrés en haut et en bas pour faire tambour. */
+.slot-window {
+  position: absolute;
+  top: 18px;
+  left: 6px;
+  right: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  height: calc(var(--slot-h) + 8px);
+  padding: 4px 3px;
+  border: 2px solid #ffd23f;
+  border-radius: 6px;
+  background: #2a0a10;
+  box-shadow: inset 0 0 0 1px #8a5a00, 0 0 0 2px #5a0a18;
+}
+.slot-reel {
+  position: relative;
+  overflow: hidden;
+  height: var(--slot-h);
+  border-radius: 3px;
+  background: #fbf3dc;
+}
+.slot-reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(60, 20, 0, .45), transparent 32% 68%, rgba(60, 20, 0, .45));
+  pointer-events: none;
+}
+.slot-strip {
+  display: block;
+  will-change: transform;
+}
+.slot-strip span {
+  display: block;
+  height: var(--slot-h);
+  color: #15151f;
+  font: 900 17px/var(--slot-h) "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+  text-align: center;
+}
+.slot-strip .is-red { color: #d0142f; }
+/* Le symbole qui vient de s'arrêter « claque » (animé par slot.js) ; un gagnant reste allumé. */
+.slot-reel.is-winner { background: #fff2b0; box-shadow: inset 0 0 8px #ffb800; }
+
+/* Le bac à pièces. */
+.slot-tray {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 9px;
+  height: 9px;
+  border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(180deg, #2a0a10, #4d0c19);
+  box-shadow: inset 0 2px 2px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+/* Le levier : une tige pivotant à sa base, qu'on rabat vers le bas, et sa boule. */
+.slot-lever {
+  position: absolute;
+  top: 10px;
+  right: 2px;
+  width: 14px;
+  height: 46px;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.slot-lever::after {           /* le moyeu, fixé au meuble */
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: -5px;
+  width: 12px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #d9dbe4, #7d8090);
+}
+.slot-stick {
+  position: absolute;
+  left: 5px;
+  bottom: 0;
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8d909e, #f2f3f7 45%, #9a9dab);
+}
+.slot-knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9aa8, #e01e3c 55%, #7a0b1f);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+}
+.slot:hover .slot-lever { animation: slot-lever-wiggle .9s ease-in-out infinite; }
+.slot-dock.is-spinning .slot:hover .slot-lever { animation: none; }
+@keyframes slot-lever-wiggle { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg); } }
+
+/* Compteur de pièces et petits messages. */
+.slot-score {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin: 0;
+  padding: .12rem .55rem .12rem .3rem;
+  border: 1px solid rgba(255, 210, 63, .5);
+  border-radius: 999px;
+  background: rgba(6, 20, 48, .9);
+  color: var(--yellow);
+  font: 700 .78rem/1.2 var(--font-display);
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% 0;
+}
+.slot-coin-icon,
+.slot-coin {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c2, #ffd23f 50%, #c08a00);
+  box-shadow: inset 0 0 0 1.5px #a87400;
+}
+.slot-coin {
+  position: absolute;
+  top: 70px;
+  left: 30px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.slot-toast {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: .3rem 0 0;
+  padding: .2rem .55rem;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: var(--night-1);
+  font: 900 .78rem/1.2 var(--font-display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Petits écrans : un peu plus petite. */
+@media (max-width: 40rem) {
+  .slot-dock { transform: scale(.82); transform-origin: 100% 0; }
+}
+
+/* Sans animations : la machine reste utilisable, sans chenillard ni balancement. */
+@media (prefers-reduced-motion: reduce) {
+  .slot-marquee i, .slot:hover .slot-lever { animation: none !important; opacity: .8; }
+}
+.pref-no-motion .slot-marquee i,
+.pref-no-motion .slot:hover .slot-lever { animation: none !important; opacity: .8; }
+
+@media print { .slot-dock { display: none !important; } }

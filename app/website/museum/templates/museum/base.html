@@ -12,9 +12,11 @@
   <link rel="stylesheet" href="{% static 'museum/css/museum.css' %}">
   <link rel="stylesheet" href="{% static 'museum/css/gallery.css' %}">
   <link rel="stylesheet" href="{% static 'museum/css/casino.css' %}">
+  <link rel="stylesheet" href="{% static 'museum/css/slot.css' %}">
   <script src="{% static 'museum/js/museum.js' %}" defer></script>
   <script src="{% static 'museum/js/gallery.js' %}" defer></script>
   <script src="{% static 'museum/js/casino.js' %}" defer></script>
+  <script src="{% static 'museum/js/slot.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -50,6 +52,24 @@
         </form>
       </div>
     </header>
+
+    {# Mini machine à sous, pour jouer avec en passant : accrochée sous la barre, en haut à droite. #}
+    <div class="slot-dock js-only" data-slot>
+      <button type="button" class="slot" data-slot-pull aria-label="Mini machine à sous : tirer le levier">
+        <span class="slot-body" data-slot-body aria-hidden="true">
+          <span class="slot-marquee"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="slot-window">
+            <span class="slot-reel"><span class="slot-strip" data-slot-strip></span></span>
+            <span class="slot-reel"><span class="slot-strip" data-slot-strip></span></span>
+            <span class="slot-reel"><span class="slot-strip" data-slot-strip></span></span>
+          </span>
+          <span class="slot-tray"></span>
+        </span>
+        <span class="slot-lever" data-slot-lever aria-hidden="true"><i class="slot-stick"></i><i class="slot-knob"></i></span>
+      </button>
+      <p class="slot-score" aria-hidden="true"><span class="slot-coin-icon"></span><b data-slot-score>0</b></p>
+      <p class="slot-toast" data-slot-toast aria-hidden="true"></p>
+    </div>
   </div>
 
   <nav class="dots-nav" aria-hidden="true">
