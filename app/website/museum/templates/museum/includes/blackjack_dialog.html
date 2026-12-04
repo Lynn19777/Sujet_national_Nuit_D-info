@@ -1,0 +1,109 @@
+{# La partie de blackjack, ouverte depuis la table du hall. Tout le jeu est dessiné par blackjack.js ; ici, le décor et les commandes. #}
+<dialog class="bj-dialog" data-bj-dialog aria-labelledby="bj-title">
+  <div class="bj-room" data-bj-room>
+    <header class="bj-head">
+      <h2 id="bj-title" class="bj-title">Table de blackjack</h2>
+      <p class="bj-balance">Jetons <b data-bj-balance>1 000</b></p>
+      <button type="button" class="bj-help-button" data-bj-help-open aria-controls="bj-rules" aria-expanded="false">Aide</button>
+      <button type="button" class="button button-ghost bj-leave" data-bj-leave>Quitter la table</button>
+    </header>
+
+    <div class="bj-felt-big">
+      <div class="bj-shoe" data-bj-shoe aria-hidden="true"><span></span></div>
+      <section class="bj-area bj-dealer" aria-label="Le croupier">
+        <p class="bj-area-label">Croupier <span class="bj-total" data-bj-dealer-total></span></p>
+        <div class="bj-cards" data-bj-dealer></div>
+      </section>
+
+      <p class="bj-felt-print" aria-hidden="true">Le blackjack paie 3 pour 2 · Le croupier reste sur 17 · Assurance 2 pour 1</p>
+      <p class="bj-message" data-bj-message role="status" aria-live="polite">Choisissez votre mise, puis distribuez.</p>
+
+      <section class="bj-area bj-player" aria-label="Vos mains">
+        <div class="bj-hands" data-bj-hands></div>
+      </section>
+    </div>
+
+    <div class="bj-controls">
+      <div class="bj-panel bj-betting" data-bj-betting>
+        <div class="bj-chips" role="group" aria-label="Ajouter des jetons à la mise">
+          <button type="button" class="bj-chip" data-bj-chip="10">10</button>
+          <button type="button" class="bj-chip bj-chip-25" data-bj-chip="25">25</button>
+          <button type="button" class="bj-chip bj-chip-50" data-bj-chip="50">50</button>
+          <button type="button" class="bj-chip bj-chip-100" data-bj-chip="100">100</button>
+        </div>
+        <p class="bj-bet">Mise <b data-bj-bet>0</b></p>
+        <button type="button" class="button button-ghost" data-bj-clear>Effacer</button>
+        <button type="button" class="button button-primary" data-bj-deal>Distribuer <kbd>Entrée</kbd></button>
+      </div>
+
+      <div class="bj-panel bj-actions" data-bj-actions hidden>
+        <button type="button" class="button button-primary" data-bj-action="hit">Tirer <kbd>T</kbd></button>
+        <button type="button" class="button" data-bj-action="stand">Rester <kbd>R</kbd></button>
+        <button type="button" class="button button-ghost" data-bj-action="double">Doubler <kbd>D</kbd></button>
+        <button type="button" class="button button-ghost" data-bj-action="split">Séparer <kbd>S</kbd></button>
+      </div>
+
+      <div class="bj-panel bj-insurance" data-bj-insurance hidden>
+        <p>Le croupier montre un As. Prendre l'assurance (<b data-bj-insurance-cost>0</b> jetons) ?</p>
+        <button type="button" class="button button-primary" data-bj-insure="yes">Oui</button>
+        <button type="button" class="button button-ghost" data-bj-insure="no">Non</button>
+      </div>
+
+      <div class="bj-panel bj-broke" data-bj-broke hidden>
+        <p>Plus assez de jetons. Quittez la table et revenez : vous repartirez avec 1 000 jetons.</p>
+        <button type="button" class="button button-primary" data-bj-leave>Quitter la table</button>
+      </div>
+    </div>
+
+    <aside class="bj-rules" id="bj-rules" data-bj-rules aria-labelledby="bj-rules-title" tabindex="-1">
+      <header class="bj-rules-head">
+        <h3 id="bj-rules-title">Comment jouer au blackjack</h3>
+        <button type="button" class="bj-rules-close" data-bj-help-close aria-label="Fermer l'aide">×</button>
+      </header>
+      <div class="bj-rules-body">
+        <h4>Le but</h4>
+        <p>Battre le croupier : finir plus près de 21 que lui, sans jamais dépasser 21.</p>
+
+        <h4>La valeur des cartes</h4>
+        <ul>
+          <li>De 2 à 10 : leur chiffre.</li>
+          <li>Valet, Dame, Roi : 10.</li>
+          <li>As : 11, ou 1 si 11 ferait dépasser 21. Une main où l'As compte 11 est dite « souple » (affichée 7/17).</li>
+        </ul>
+
+        <h4>Une donne</h4>
+        <ol>
+          <li>Choisissez votre mise avec les jetons (de 10 à 500), puis « Distribuer ».</li>
+          <li>Vous recevez deux cartes visibles ; le croupier en a une visible et une cachée.</li>
+          <li>Jouez votre main avec les boutons ci-dessous.</li>
+          <li>Le croupier retourne sa carte cachée et tire jusqu'à atteindre au moins 17. Il reste sur un 17 souple.</li>
+        </ol>
+
+        <h4>Vos choix</h4>
+        <dl>
+          <dt>Tirer <kbd>T</kbd></dt><dd>Prendre une carte de plus. Au-delà de 21, la main est perdue.</dd>
+          <dt>Rester <kbd>R</kbd></dt><dd>Garder sa main telle quelle.</dd>
+          <dt>Doubler <kbd>D</kbd></dt><dd>Sur les deux premières cartes : doubler la mise et recevoir une seule carte.</dd>
+          <dt>Séparer <kbd>S</kbd></dt><dd>Deux cartes de même valeur : en faire deux mains, chacune avec la même mise (jusqu'à 4 mains). Les As séparés ne reçoivent qu'une carte chacun.</dd>
+          <dt>Assurance</dt><dd>Proposée quand le croupier montre un As : une mise de la moitié de la vôtre, payée 2 pour 1 s'il a un blackjack.</dd>
+        </dl>
+
+        <h4>Les gains</h4>
+        <ul>
+          <li><strong>Blackjack</strong> (As + une carte de 10 dès les deux premières cartes) : payé 3 pour 2.</li>
+          <li>Main gagnante : payée 1 pour 1. Égalité : la mise est rendue.</li>
+          <li>21 obtenu après une séparation compte comme 21, pas comme un blackjack.</li>
+          <li>Si le croupier montre un As ou un 10, il vérifie aussitôt s'il a un blackjack.</li>
+        </ul>
+
+        <h4>La table du musée</h4>
+        <ul>
+          <li>Sabot de 6 jeux, remélangé quand les trois quarts ont été joués.</li>
+          <li>Vous commencez avec 1 000 jetons. Quitter la table et revenir remet le compteur à 1 000.</li>
+          <li>Clavier : <kbd>Entrée</kbd> distribue, <kbd>Échap</kbd> quitte la table.</li>
+        </ul>
+        <p class="bj-rules-note">Jetons fictifs : aucun argent réel n'est en jeu.</p>
+      </div>
+    </aside>
+  </div>
+</dialog>

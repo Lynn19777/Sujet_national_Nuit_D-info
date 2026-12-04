@@ -226,6 +226,21 @@
     return best;
   }
 
+  // La table de blackjack du hall : même principe, on teste les rectangles à l'écran de ses parties visibles.
+  var table = world.querySelector("[data-bj-table]");
+  var tableParts = table ? Array.prototype.slice.call(table.querySelectorAll("[data-bj-hit]")) : [];
+
+  function tableAt(x, y) {
+    if (!table || walking || busy) return null;
+    var bay = table.parentElement;
+    if (bay.classList.contains("is-behind") || bay.classList.contains("is-out")) return null;
+    return tableParts.some(function (part) { return contains(part.getBoundingClientRect(), x, y); }) ? table : null;
+  }
+
+  function targetAt(x, y) {
+    return paintingAt(x, y) || tableAt(x, y);
+  }
+
   function releaseLandingHover(x, y) {
     paintings.forEach(function (painting) {
       if (!painting.hasAttribute("data-hover-suppressed") || painting.classList.contains("is-landing")) return;
@@ -245,14 +260,19 @@
     if (hovered) hovered.removeAttribute("data-hover");
     hovered = painting;
     if (painting) painting.setAttribute("data-hover", "");
-    viewport.classList.toggle("is-over-painting", Boolean(painting));
+    viewport.classList.toggle("is-over-painting", Boolean(painting) && painting !== table);
+    viewport.classList.toggle("is-over-table", Boolean(painting) && painting === table);
   }
 
   viewport.addEventListener("click", function (event) {
-    if (event.target.closest("[data-painting]")) return;
+    if (event.target.closest("[data-painting], [data-bj-table]")) return;
     var painting = paintingAt(event.clientX, event.clientY);
     if (painting) {
       inspect(painting);
+      return;
+    }
+    if (tableAt(event.clientX, event.clientY)) {
+      openTable();
       return;
     }
     go(position + (event.shiftKey ? -1 : 1));
@@ -295,7 +315,7 @@
       lookFrame = 0;
       if (busy || !lookTarget) return;
       releaseLandingHover(lookTarget[0], lookTarget[1]);
-      setHovered(paintingAt(lookTarget[0], lookTarget[1]));
+      setHovered(targetAt(lookTarget[0], lookTarget[1]));
       if (!motionAllowed()) return;
       lookBox = lookBox || viewport.getBoundingClientRect();
       var x = (lookTarget[0] - lookBox.left) / lookBox.width - 0.5;
@@ -312,7 +332,7 @@
   });
   // Après un pas, le tableau sous la souris a changé même si la souris n'a pas bougé.
   world.addEventListener("transitionend", function (event) {
-    if (event.target === world && lookTarget && !busy) setHovered(paintingAt(lookTarget[0], lookTarget[1]));
+    if (event.target === world && lookTarget && !busy) setHovered(targetAt(lookTarget[0], lookTarget[1]));
   });
   window.addEventListener("scroll", function () { lookBox = null; }, { passive: true });
 
@@ -336,6 +356,45 @@
       inspect(painting);
     });
   });
+
+  // ---------------------------------------------------------- s'asseoir à la table de blackjack
+  // La partie elle-même est dans blackjack.js. Ici : la caméra se fige, et le couloir est déchargé
+  // tant que la table de jeu couvre l'écran, puis rechargé quand on se lève.
+  function openTable() {
+    if (!table || busy || dialog.open) return;
+    if (!document.querySelector("[data-bj-dialog]") || !window.MuseumBlackjack) return;
+    busy = true;
+    gallery.setAttribute("data-busy", "");
+    head.style.transform = "";
+    var felt = table.querySelector(".bj-felt");
+    var from = (felt || table).getBoundingClientRect();
+    setHovered(null);
+    document.dispatchEvent(new CustomEvent("museum:blackjack-open", { detail: { from: from } }));
+  }
+
+  if (table) {
+    table.addEventListener("click", function (event) {
+      event.stopPropagation();
+      openTable();
+    });
+    table.addEventListener("focus", function () {
+      if (!table.matches(":focus-visible")) return;
+      var k = Number(table.parentElement.getAttribute("data-bay"));
+      if (k !== position) go(k);
+    });
+    document.addEventListener("museum:blackjack-state", function (event) {
+      var phase = event.detail && event.detail.phase;
+      if (phase === "shown") {
+        gallery.setAttribute("data-inspecting", "");
+      } else if (phase === "leaving") {
+        gallery.removeAttribute("data-inspecting");
+      } else if (phase === "closed") {
+        busy = false;
+        gallery.removeAttribute("data-busy");
+        table.focus({ preventScroll: true });
+      }
+    });
+  }
 
   railButtons.forEach(function (button) {
     button.addEventListener("click", function () {

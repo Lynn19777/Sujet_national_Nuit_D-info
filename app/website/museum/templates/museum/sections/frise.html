@@ -31,6 +31,7 @@
                   <p class="panel-title">2027 ⟶ 2046</p>
                   <p>Les souvenirs du futur. Ils pâlissent jusqu'à 8 h 01 : visitez-les vite.</p>
                 </div>
+                {% include "museum/includes/blackjack_table.html" %}
               </div>
 
               {% for bay in bays %}
@@ -132,6 +133,8 @@
           </section>
         </div>
       </dialog>
+
+      {% include "museum/includes/blackjack_dialog.html" %}
 
       {% if night_chart %}
         {# Un seul histogramme pour tous les cartels : gallery.js le place et met l'année en jaune. #}

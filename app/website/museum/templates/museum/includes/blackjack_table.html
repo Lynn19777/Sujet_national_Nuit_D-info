@@ -1,0 +1,13 @@
+{# La table de blackjack du hall : un objet en 3D posé à gauche du tapis. gallery.js détecte le survol et le clic, blackjack.js ouvre la partie. #}
+<button type="button" class="bj-table" data-bj-table aria-haspopup="dialog" aria-label="Table de blackjack : s'asseoir et jouer">
+  <span class="bj-floor-glow" aria-hidden="true"></span>
+  <span class="bj-pedestal" data-bj-hit aria-hidden="true"></span>
+  <span class="bj-felt" data-bj-hit aria-hidden="true">
+    <span class="bj-felt-title">Blackjack</span>
+    <span class="bj-felt-rule">Paie 3 pour 2 · Le croupier reste sur 17</span>
+    <span class="bj-felt-spots"><i></i><i></i><i></i></span>
+    <span class="bj-felt-cards"><i class="is-red">A♥</i><i>K♠</i></span>
+    <span class="bj-felt-chips"><i></i><i></i><i></i></span>
+  </span>
+  <span class="bj-sign" data-bj-hit aria-hidden="true"><b>♠ Blackjack ♥</b><small>Cliquer pour s'asseoir</small></span>
+</button>
