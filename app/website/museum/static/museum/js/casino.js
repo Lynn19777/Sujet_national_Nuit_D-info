@@ -71,6 +71,8 @@
   var reason = section.querySelector("[data-casino-reason]");
   var link = section.querySelector("[data-casino-link]");
   var ratingButtons = Array.prototype.slice.call(section.querySelectorAll("[data-casino-rating]"));
+  // Keep the non-modal dialog outside the clipped casino section.
+  if (popup) document.body.appendChild(popup);
   var wheelAngle = 0;
   var slotAngle = 360 / exhibits.length;
   var state = readState();

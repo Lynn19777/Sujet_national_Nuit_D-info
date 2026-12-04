@@ -168,6 +168,7 @@
 }
 .casino-popup {
   position: fixed;
+  z-index: 80;
   inset: auto 1rem 1rem auto;
   width: min(18.5rem, calc(100vw - 2rem));
   max-height: min(72vh, 34rem);
