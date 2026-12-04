@@ -100,7 +100,7 @@
       <nav class="gallery-rail wrap" aria-label="Aller directement à un tableau">
         <ol>
           {% for group in years %}
-            {% if group.now_marker %}<li class="rail-gap" aria-hidden="true"><span>faille</span></li>{% endif %}
+            {% if group.now_marker %}<li><button type="button" class="is-future rail-time-machine" data-goto-year="{{ group.year }}">Machine à remonter le temps</button></li>{% endif %}
             <li><button type="button" class="{% if group.is_future %}is-future{% endif %}" data-goto-year="{{ group.year }}" aria-label="Tableau {{ group.year }}">{{ group.year }}</button></li>
           {% endfor %}
         </ol>
