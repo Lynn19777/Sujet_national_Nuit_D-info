@@ -214,6 +214,14 @@ class GalleryTests(TestCase):
         self.assertTrue(all(year > 2026 for year in self.hung_years(after)))
         self.assertTrue(all(bay["future"] for bay in after))
 
+    def test_time_machine_button_jumps_to_first_future_painting(self):
+        first_future_year = min(year for year in self.hung_years(self.bays) if year > 2026)
+        self.assertContains(
+            self.response,
+            f'class="is-future rail-time-machine" data-goto-year="{first_future_year}">Machine à remonter le temps</button>',
+        )
+        self.assertNotContains(self.response, '<span>faille</span>')
+
     def test_no_portal_when_only_history_is_shown(self):
         bays = self.client.get(HOME, {"nature": "histoire"}).context["bays"]
         self.assertFalse(any(bay["portal"] for bay in bays))

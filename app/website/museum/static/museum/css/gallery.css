@@ -822,6 +822,14 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
   cursor: pointer;
 }
 .gallery-rail button:hover { border-color: var(--yellow); }
+.gallery-rail button.rail-time-machine {
+  border-color: rgba(180, 156, 255, .75);
+  background: linear-gradient(135deg, rgba(180, 156, 255, .16), rgba(124, 255, 203, .1));
+  color: #e8ddff;
+  font: 700 .78rem/1.1 var(--font-display);
+  white-space: nowrap;
+}
+.gallery-rail button.rail-time-machine:hover { border-color: var(--teal); color: #fff; }
 .gallery-rail button.is-future { border-color: rgba(180, 156, 255, .5); color: #ddd2ff; }
 .gallery-rail button[aria-current="true"] { background: var(--yellow); border-color: var(--yellow); color: #1b1408; }
 .gallery-rail button.is-future[aria-current="true"] { background: var(--violet); border-color: var(--violet); color: #12082e; }
