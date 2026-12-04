@@ -28,6 +28,14 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Render donne l'adresse publique du service (…onrender.com) : on l'autorise, et on accepte les
+# formulaires (livre d'or) envoyés depuis cette adresse en HTTPS.
+CSRF_TRUSTED_ORIGINS = []
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -44,6 +52,8 @@ MIDDLEWARE = [
     # Le jeton CSRF est masqué différemment à chaque réponse, ce qui protège de l'attaque BREACH.
     "django.middleware.gzip.GZipMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    # En production, les CSS et scripts sont servis par l'application elle-même (compressés, mis en cache).
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -95,12 +105,19 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
+# collectstatic prépare aussi des copies compressées (gzip, brotli) que WhiteNoise envoie directement.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+
+# Le site n'envoie aucun courriel ; en développement, un éventuel envoi s'affiche dans la console.
+if DEBUG:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
 
 # Sécurité : aucune ressource externe, aucun script en ligne.
 SECURE_CSP = {
@@ -116,6 +133,8 @@ X_FRAME_OPTIONS = "DENY"
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Render reçoit le HTTPS et transmet la requête à l'application en HTTP, avec cet en-tête.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # La Nuit de l'Info 2026 : vos souvenirs du futur s'effacent entre ces deux instants.
 PARIS = ZoneInfo("Europe/Paris")
