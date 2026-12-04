@@ -1,3 +1,11 @@
+/* Polices servies par le site (licence SIL Open Font License, Barlow Project Authors) ; sous-ensemble latin, six fichiers de 22 à 25 Ko. */
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 300 500; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-700-normal.woff2") format("woff2"); font-style: normal; font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("../fonts/barlow-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-600-normal.woff2") format("woff2"); font-style: normal; font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-700-italic.woff2") format("woff2"); font-style: italic; font-weight: 300 750; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-800-italic.woff2") format("woff2"); font-style: italic; font-weight: 751 900; font-display: swap; }
+
 /* =====================================================================
    Musée des réussites de l'Humanité — Nuit de l'Info 2026.
    Inspiré de l'identité de la Nuit de l'Info : nuit bleu marine, bleu électrique,
@@ -34,11 +42,12 @@
   --theme: var(--yellow);
   --memory: 1;
   --radius: 14px;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Bahnschrift", "DIN Alternate", "DIN Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-mono: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
-  --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+  /* Deux polices pour tout le site : Barlow pour le texte, Barlow Condensed pour les titres et les chiffres. */
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-serif: var(--font-body);
+  --font-mono: var(--font-display);
+  --font-hand: var(--font-display);
   color-scheme: dark;
 }
 
@@ -170,7 +179,6 @@ progress::-moz-progress-bar { background: var(--yellow); }
   text-decoration: none;
   text-transform: uppercase;
 }
-.brand-emblem { width: 2.6rem; height: 2.6rem; flex: none; }
 .brand-sub { display: block; color: var(--teal); font-weight: 400; font-size: .72rem; letter-spacing: .1em; }
 
 .main-nav { flex: 1; min-width: 0; }
@@ -387,10 +395,6 @@ progress::-moz-progress-bar { background: var(--yellow); }
   align-items: center;
   gap: clamp(1.5rem, 5vw, 4rem);
 }
-.hero-emblem svg { display: block; width: 100%; max-width: 24rem; margin-inline: auto; filter: drop-shadow(0 20px 40px rgba(255, 210, 63, .25)); }
-.emblem-hand { transform-origin: 196px 150px; transform-box: view-box; animation: tick 60s steps(60) infinite; }
-@keyframes tick { to { transform: rotate(1turn); } }
-.emblem-bubble text { font-family: var(--font-display); }
 
 .hero-dates { margin-bottom: 1rem; color: var(--teal); font: 700 .9rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
 .hero h1 { display: grid; gap: .1em; margin-bottom: .4em; font-family: var(--font-display); text-transform: uppercase; }
@@ -400,6 +404,7 @@ progress::-moz-progress-bar { background: var(--yellow); }
   font-size: clamp(3.2rem, 10vw, 7rem);
   font-weight: 900;
   line-height: .9;
+  padding-top: .2em;
   letter-spacing: -.01em;
   text-shadow: 3px 3px 0 #04152b, -2px -2px 0 #04152b, 2px -2px 0 #04152b, -2px 2px 0 #04152b, 0 10px 30px rgba(0, 0, 0, .5);
   padding-top: .2em;
@@ -411,6 +416,19 @@ progress::-moz-progress-bar { background: var(--yellow); }
 .hero .lead { max-width: 38rem; color: #dcecff; font-size: clamp(1.02rem, 1.6vw, 1.15rem); }
 .hero .lead strong { color: var(--yellow); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.75rem; }
+.redbull-lite-button { border-color: #6fc7ff; color: #dceeff; }
+.lite-status { max-width: 38rem; margin: .65rem 0 0; color: var(--muted); font-size: .82rem; }
+.lite-status strong { color: #7fceff; }
+.redbull-lite .hero-sky,
+.redbull-lite .facade,
+.redbull-lite .dots-nav { display: none !important; }
+.redbull-lite .hero { min-height: auto; }
+.redbull-lite .hero-grid { min-height: 31rem; }
+.redbull-lite .hero-emblem { display: none; }
+.redbull-lite .hero-grid { grid-template-columns: 1fr; }
+.redbull-lite .hero-copy { max-width: 46rem; }
+.redbull-lite .gallery-world,
+.redbull-lite .gallery-world * { box-shadow: none !important; text-shadow: none !important; }
 
 .stats {
   display: grid;
@@ -899,7 +917,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .pref-contrast .night-bar { background: #000; border-bottom: 2px solid #fff; }
 .pref-contrast a { text-decoration-thickness: 2px; }
 .pref-contrast .exhibit-card, .pref-contrast .book-page { background: #fff; filter: none; }
-.pref-dys body { font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif; letter-spacing: .05em; word-spacing: .15em; line-height: 1.9; }
+.pref-dys body { font-family: var(--font-body); letter-spacing: .05em; word-spacing: .15em; line-height: 1.9; }
 .pref-dys p, .pref-dys li { max-width: 60ch; }
 .pref-no-motion *, .pref-no-motion *::before, .pref-no-motion *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 .pref-no-motion .card:hover, .pref-no-motion .button:hover { transform: none; }
@@ -919,7 +937,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
   .main-nav ul { justify-content: flex-start; }
   .search-form { margin-left: auto; }
   .hero-grid { grid-template-columns: 1fr; }
-  .hero-emblem svg { max-width: 15rem; }
+  .hero-logo, .hero-wordmark { max-width: 15rem; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1fr; }
   .book { grid-template-columns: 1fr; }

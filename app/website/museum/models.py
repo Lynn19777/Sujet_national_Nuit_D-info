@@ -21,13 +21,14 @@ class Theme(models.TextChoices):
 
 
 class Origin(models.TextChoices):
-    """D'où viennent les réussites, d'après le sujet de la Nuit de l'Info 2026."""
+    """Qui a réalisé l'exploit."""
 
-    SAVANT = "savant", "Savant un peu fou"
-    LEPINE = "lepine", "Inventeur du concours Lépine"
-    COLLECTIF = "collectif", "Collectif passionné"
+    PILOTE = "pilote", "Pilote"
+    ATHLETE = "athlete", "Athlète de l'extrême"
     EQUIPE = "equipe", "Équipe engagée"
-    HASARD = "hasard", "Hasard heureux"
+    CLUB = "club", "Club de football"
+    INGENIEURS = "ingenieurs", "Ingénieurs et techniciens"
+    MARQUE = "marque", "L'aventure Red Bull"
 
 
 class Memory(models.TextChoices):
@@ -59,7 +60,7 @@ class Room(models.Model):
 
 
 class Exhibit(models.Model):
-    """Une réussite de l'Humanité exposée dans le musée."""
+    """Un exploit Red Bull exposé dans le musée."""
 
     title = models.CharField("titre", max_length=120)
     slug = models.SlugField(unique=True)
@@ -87,8 +88,8 @@ class Exhibit(models.Model):
 
     class Meta:
         ordering = ["year", "title"]
-        verbose_name = "réussite"
-        verbose_name_plural = "réussites"
+        verbose_name = "exploit"
+        verbose_name_plural = "exploits"
 
     def __str__(self):
         return f"{self.year} — {self.title}"

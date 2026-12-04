@@ -11,7 +11,7 @@ haut de l'écran, mène à chaque section par une ancre.
 | Demandé par le sujet | Section |
 | --- | --- |
 | Salles thématiques | `#salles` : six salles (Cosmos, Vivant, Planète, Numérique, Vivre ensemble, Cabinet des curiosités) ; chaque pièce se déplie avec « En savoir plus » |
-| Inventions de 2006 à 2046 | `#frise` : la **Galerie du Temps**, un couloir de musée en 3D. Chaque année est un tableau génératif accroché aux murs ; on clique pour avancer sous la verrière. Survolé, un tableau se décolle du mur ; cliqué, il vient remplir l'écran et ouvre son cartel : ce qui se passait cette année-là, ses réussites, **la Nuit de l'Info de l'année** (édition, sujet, participants, équipes, sites, défis, source officielle) et ce qu'on pouvait en attendre. Une faille temporelle sépare l'histoire vérifiée de l'aile des souvenirs du futur. Vue liste disponible (et utilisée sans JavaScript). |
+| Inventions de 2006 à 2046 | `#frise` : la **Galerie des Ailes**, un couloir de musée en 3D qui raconte **Red Bull de 2006 à 2046**, un tableau génératif par année (41 en tout). Survolé, un tableau se décolle du mur ; cliqué, il ouvre son cartel : l'année, ses exploits, son chiffre et ce qui allait suivre. Faits vérifiés jusqu'en 2026, puis une faille temporelle et les exploits du futur (fiction). Vue liste sans JavaScript. |
 | « Vos souvenirs du futur s'effacent » | Barre de progression jusqu'à 8 h 01 ; les illustrations des pièces futures pâlissent et peuvent être ravivées |
 | Accessible au plus grand nombre | `#accessibilite` : préférences d'affichage, navigation clavier, contraste AA, fonctionne sans JavaScript |
 
@@ -19,6 +19,17 @@ Aussi sur la page : recherche (`/?q=…#recherche`), livre d'or modéré (`#livr
 L'administration Django reste sur `/admin/`.
 
 Les pièces « Histoire vérifiée » relatent des faits réels ; les pièces « Souvenir du futur » sont de la fiction.
+
+## Défi Red Bull « Prends tes ailes ! » (300 Mo de mémoire au maximum)
+
+La Galerie des Ailes (`museum/redbull.py`, `museum/paintings.py`, `static/museum/js/gallery.js`) reste légère :
+
+- chaque tableau est une image SVG servie à part (`/toiles/<année>.svg`, en cache une semaine) au lieu d'être
+  recopié dans la page : le HTML de l'accueil passe d'environ 609 Ko à environ 298 Ko ;
+- `gallery.js` ne charge une toile que lorsque sa travée approche et retire son `src` au loin, quand un cartel
+  est ouvert ou quand la galerie quitte l'écran : quelques toiles décodées à la fois, sur 41 ;
+- le contenu de la galerie est une constante rangée une seule fois par processus, chaque toile n'est dessinée qu'une fois ;
+- une jauge sous le couloir affiche en direct le tas JavaScript de la page (navigateurs Chromium) face au budget de 300 Mo.
 
 ## Lancer le site (Windows, PowerShell)
 

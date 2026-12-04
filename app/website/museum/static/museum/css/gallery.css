@@ -154,7 +154,7 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
 .bay.is-far .bay-arch::before,
 .bay.is-far .painting-lamp,
 .bay.is-far .painting-plaque,
-.bay.is-far .painting-canvas > svg,
+.bay.is-far .painting-canvas > .painting-svg,
 .bay.is-far .painting-canvas::after,
 .bay.is-far .wall-panel > *,
 .bay.is-far .gallery-banner > *,
@@ -554,7 +554,9 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
     repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(-45deg, rgba(0, 0, 0, .07) 0 1px, transparent 1px 3px);
 }
-.painting-svg { display: block; width: 100%; height: 100%; }
+.painting-svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Défi Red Bull : une toile sans src (pas encore chargée, ou libérée) ne montre ni cadre cassé ni texte. */
+.painting-svg:not([src]) { visibility: hidden; }
 /* Dans la scène 3D, un souvenir pâlit par simple opacité : un flou forcerait un rendu à part par tableau. */
 .gallery-world .memory-fade { filter: none; }
 
@@ -1110,3 +1112,8 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
 .pref-no-motion .cartel-spot,
 .pref-no-motion .painting-frame-large,
 .pref-no-motion .painting-plaque-large { transition: none !important; }
+
+
+.wings-figure { margin: .3rem 0 .6rem; }
+.wings-figure strong { display: block; color: var(--yellow); font: 700 2rem/1.1 var(--font-hand); overflow-wrap: anywhere; }
+.wings-figure span { color: #dcecff; }

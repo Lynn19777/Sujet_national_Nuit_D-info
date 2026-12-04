@@ -1,21 +1,18 @@
 from collections import defaultdict
-from itertools import groupby
+from functools import lru_cache
 
 from django.contrib import messages
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_safe
 
+from . import redbull
 from .forms import GuestbookForm
-from .models import (
-    Exhibit,
-    GuestbookEntry,
-    Memory,
-    Origin,
-    PRESENT_YEAR,
-    Room,
-    YearChronicle,
-)
-from .paintings import paint_cached
+from .models import Exhibit, GuestbookEntry, Memory, Room
+from .paintings import paint_redbull
 
 GUESTBOOK_SIZE = 12
 SEARCH_FIELDS = ("title", "summary", "description", "who", "place")
@@ -27,34 +24,57 @@ def landing(request):
         form = GuestbookForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, "Merci ! Votre message a rejoint le livre d'or du futur.")
+            messages.success(request, "Merci ! Votre message a rejoint le livre d'or des ailes.")
             return redirect(reverse("museum:home") + "#livre-d-or")
     else:
         form = GuestbookForm()
 
-    exhibits = list(Exhibit.objects.select_related("room"))
-    rooms = list(Room.objects.all())
-    by_room = defaultdict(list)
-    for exhibit in exhibits:
-        by_room[exhibit.room_id].append(exhibit)
-    for room in rooms:
-        room.exhibit_list = by_room[room.pk]
-
+    rooms_context = collection()
     query = request.GET.get("q", "").strip()[:100]
 
     context = {
         "is_landing": True,
-        "rooms": rooms,
-        "count_total": len(exhibits),
-        "count_history": sum(1 for e in exhibits if e.memory == Memory.HISTOIRE),
-        "count_future": sum(1 for e in exhibits if e.memory == Memory.FUTUR),
+        **rooms_context,
         "query": query,
-        "results": search_exhibits(exhibits, query),
+        "results": search_exhibits(rooms_context["exhibits"], query),
         "form": form,
         "entries": GuestbookEntry.objects.filter(is_visible=True)[:GUESTBOOK_SIZE],
-        **timeline_context(exhibits, rooms, request.GET),
+        **gallery_context(),
     }
     return render(request, "museum/landing.html", context)
+
+
+_COLLECTION = {}
+
+
+def collection():
+    """
+    Les salles et leurs exploits, lus en base une seule fois puis réutilisés à chaque visite
+    (défi « Prends tes ailes ! » : ni requête ni objets recréés pour rien). Toute modification
+    d'une salle ou d'un exploit, depuis l'administration par exemple, vide ce cache.
+    """
+    if "data" not in _COLLECTION:
+        exhibits = list(Exhibit.objects.select_related("room"))
+        rooms = list(Room.objects.all())
+        by_room = defaultdict(list)
+        for exhibit in exhibits:
+            by_room[exhibit.room_id].append(exhibit)
+        for room in rooms:
+            room.exhibit_list = by_room[room.pk]
+        _COLLECTION["data"] = {
+            "rooms": rooms,
+            "exhibits": exhibits,
+            "count_total": len(exhibits),
+            "count_history": sum(1 for e in exhibits if e.memory == Memory.HISTOIRE),
+            "count_future": sum(1 for e in exhibits if e.memory == Memory.FUTUR),
+        }
+    return _COLLECTION["data"]
+
+
+@receiver([post_save, post_delete], sender=Room)
+@receiver([post_save, post_delete], sender=Exhibit)
+def forget_collection(**kwargs):
+    _COLLECTION.clear()
 
 
 def search_exhibits(exhibits, query):
@@ -69,82 +89,45 @@ def search_exhibits(exhibits, query):
     ]
 
 
-def timeline_context(exhibits, rooms, params):
-    memory = params.get("nature", "")
-    origin = params.get("origine", "")
-    room_slug = params.get("salle", "")
-    if memory not in Memory.values:
-        memory = ""
-    if origin not in Origin.values:
-        origin = ""
-    if room_slug not in {room.slug for room in rooms}:
-        room_slug = ""
-
-    selected = [
-        exhibit
-        for exhibit in exhibits
-        if (not memory or exhibit.memory == memory)
-        and (not origin or exhibit.origin == origin)
-        and (not room_slug or exhibit.room.slug == room_slug)
-    ]
-
-    is_filtered = bool(memory or origin or room_slug)
-    chronicles = {chronicle.year: chronicle for chronicle in YearChronicle.objects.all()}
-    by_year = {year: list(items) for year, items in groupby(selected, key=lambda e: e.year)}
-    painted_years = set(by_year)
-    if not is_filtered:
-        # Chaque Nuit de l'Info a son tableau, même les années sans pièce exposée.
-        painted_years |= {year for year, chronicle in chronicles.items() if chronicle.has_night_record}
-
+@lru_cache(maxsize=1)
+def gallery_context():
+    """
+    La Galerie des Ailes : Red Bull de 2006 à 2046, un tableau par année.
+    Son contenu est une constante (museum/redbull.py) : la galerie est rangée une seule fois par
+    processus, puis la même structure sert à toutes les visites (rien à recalculer ni à allouer).
+    """
     years, seen_future = [], False
-    for number, year in enumerate(sorted(painted_years), start=1):
-        items = by_year.get(year, [])
-        chronicle = chronicles.get(year)
-        is_future = year > PRESENT_YEAR
+    for number, entry in enumerate(redbull.YEARS, start=1):
         years.append(
             {
-                "year": year,
+                "year": entry.year,
                 "number": number,
-                "exhibits": items,
-                "chronicle": chronicle,
-                "is_future": is_future,
-                "now_marker": is_future and not seen_future,
-                "painting": paint_cached(year, items, is_future, chronicle),
+                "entry": entry,
+                "is_future": entry.is_future,
+                "now_marker": entry.is_future and not seen_future,
             }
         )
-        seen_future = seen_future or is_future
-
-    return {
-        "years": years,
-        "bays": build_gallery(years),
-        "night_chart": night_chart(chronicles.values()),
-        "timeline_count": len(selected),
-        "memories": Memory.choices,
-        "origins": Origin.choices,
-        "selected": {"nature": memory, "origine": origin, "salle": room_slug},
-        "is_filtered": is_filtered,
-    }
+        seen_future = seen_future or entry.is_future
+    return {"years": years, "bays": build_gallery(years)}
 
 
-def night_chart(chronicles):
-    """Participants de chaque édition, pour le petit histogramme des cartels (hauteurs en unités SVG)."""
-    editions = [chronicle for chronicle in chronicles if chronicle.participants]
-    if not editions:
-        return []
-    record = max(chronicle.participants for chronicle in editions)
-    bars = []
-    for index, chronicle in enumerate(editions):
-        height = round(4 + 56 * chronicle.participants / record, 1)
-        bars.append(
-            {
-                "year": chronicle.year,
-                "participants": chronicle.participants,
-                "x": index * 12,
-                "y": round(64 - height, 1),
-                "height": height,
-            }
-        )
-    return bars
+@require_safe
+def toile(request, year):
+    """
+    Le tableau d'une année, servi comme une image SVG à part plutôt que recopié dans la page :
+    la page reste légère, le navigateur ne décode que les toiles des travées visibles et peut
+    les libérer ensuite, et chaque toile reste en cache une semaine.
+    """
+    if year not in redbull.BY_YEAR:
+        raise Http404("Aucun tableau pour cette année.")
+    response = HttpResponse(_toile_svg(year), content_type="image/svg+xml; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=604800, immutable"
+    return response
+
+
+@lru_cache(maxsize=48)
+def _toile_svg(year):
+    return paint_redbull(redbull.BY_YEAR[year]).encode()
 
 
 def build_gallery(years):

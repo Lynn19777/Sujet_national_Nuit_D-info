@@ -7,71 +7,46 @@
   </div>
 
   <div class="wrap hero-grid">
-    <div class="hero-emblem" aria-hidden="true">
-      <svg viewBox="0 0 300 300" focusable="false">
-        <defs>
-          <radialGradient id="moon-light" cx=".35" cy=".35" r=".75">
-            <stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#e3a400"/>
-          </radialGradient>
-          <mask id="crescent-mask">
-            <rect width="300" height="300" fill="#fff"/>
-            <circle cx="196" cy="128" r="92" fill="#000"/>
-          </mask>
-        </defs>
-        <g class="emblem-ticks" stroke="#e9f6f8" stroke-linecap="round">
-          <path d="M175 46l7-16" stroke-width="7"/><path d="M212 62l13-12" stroke-width="7"/><path d="M240 92l16-7" stroke-width="7"/>
-          <path d="M254 130h17" stroke-width="7"/><path d="M250 170l16 6" stroke-width="5"/><path d="M234 206l12 12" stroke-width="5"/>
-          <circle cx="205" cy="232" r="4" fill="#e9f6f8" stroke="none"/><circle cx="172" cy="246" r="4" fill="#e9f6f8" stroke="none"/>
-          <circle cx="138" cy="250" r="3" fill="#2fc6d3" stroke="none"/><circle cx="252" cy="58" r="3" fill="#2fc6d3" stroke="none"/>
-        </g>
-        <rect x="132" y="8" width="36" height="22" rx="6" fill="#ffd23f" stroke="#061430" stroke-width="4"/>
-        <rect x="142" y="28" width="16" height="12" fill="#ffd23f" stroke="#061430" stroke-width="4"/>
-        <rect x="64" y="52" width="26" height="16" rx="5" fill="#ffd23f" stroke="#061430" stroke-width="4" transform="rotate(-38 77 60)"/>
-        <g mask="url(#crescent-mask)">
-          <circle cx="150" cy="160" r="112" fill="url(#moon-light)" stroke="#061430" stroke-width="6"/>
-          <circle cx="92" cy="196" r="17" fill="#e3a400" opacity=".85"/><circle cx="92" cy="196" r="11" fill="#c98f00" opacity=".6"/>
-          <circle cx="128" cy="238" r="11" fill="#e3a400" opacity=".8"/>
-          <circle cx="66" cy="148" r="9" fill="#e3a400" opacity=".8"/>
-          <circle cx="160" cy="250" r="6" fill="#e3a400" opacity=".7"/>
-          <circle cx="58" cy="222" r="6" fill="#e3a400" opacity=".7"/>
-        </g>
-        <g class="emblem-hand">
-          <line x1="196" y1="150" x2="196" y2="92" stroke="#2fc6d3" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="196" cy="150" r="8" fill="#2fc6d3"/>
-        </g>
-        <g class="emblem-bubble">
-          <path d="M178 182h98a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12h-62l-22 20 4-20h-18a12 12 0 0 1-12-12v-50a12 12 0 0 1 12-12z" fill="#ffd23f" stroke="#061430" stroke-width="5"/>
-          <text x="226" y="223" text-anchor="middle" font-size="36" font-weight="900" fill="#061430">20<tspan font-size="16" dy="-14">e</tspan></text>
-          <text x="227" y="247" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="2" fill="#061430">ÉDITION</text>
-        </g>
-      </svg>
+    <div class="hero-emblem">
+      {% if brand_logo %}
+        <img class="hero-logo" src="{{ brand_logo }}" alt="Logo Red Bull" width="480" height="300" fetchpriority="high">
+      {% else %}
+        <p class="hero-wordmark" aria-hidden="true"><span>Red Bull</span><small>2006 · 2046</small></p>
+      {% endif %}
     </div>
 
     <div class="hero-copy">
-      <p class="hero-dates">Nuit de l'Info · 3 et 4 décembre 2026 · de 16 h 39 à 8 h 01</p>
+      <p class="hero-dates">Défi « Prends tes ailes ! » · Nuit de l'Info 2026</p>
       <h1 id="titre-accueil">
         <span class="h1-small">Le musée des</span>
-        <span class="h1-big">réussites</span>
-        <span class="h1-mid">de l'Humanité</span>
+        <span class="h1-big">exploits</span>
+        <span class="h1-mid">Red Bull</span>
       </h1>
       <p class="hero-span"><span class="visually-hidden">De </span><span>2006</span><i aria-hidden="true"></i><span class="visually-hidden"> à </span><span>2046</span></p>
       <p class="lead">
-        En tapant n'importe quoi dans le prompt d'une obscure IA, des <strong>Nuitudiants</strong> ont été projetés en 2046.
-        Ils en ont rapporté le souvenir des <strong>inventions, découvertes et aventures humaines</strong> de quarante années.
-        Ce musée les expose, toutes sur cette page, <em>avant que ces souvenirs ne s'effacent</em>.
+        Huit titres de champion du monde de Formule 1, un saut depuis le bord de l'espace, des clubs bâtis de zéro,
+        des falaises, des pentes de glace et 13,969 milliards de canettes : voici <strong>quarante ans d'exploits Red Bull</strong>.
+        De 2006 à 2026, des <strong>faits vérifiés</strong> ; de 2027 à 2046, des <strong>exploits du futur</strong> rapportés de 2046,
+        <em>qui s'effacent avant 8 h 01</em>.
       </p>
       <p class="hero-actions">
         <a class="button button-primary" href="#frise">Entrer dans la galerie</a>
         <a class="button" href="#salles">Parcourir les salles</a>
+        <button class="button redbull-lite-button" type="button" data-redbull-lite aria-pressed="false">
+          <span aria-hidden="true">↗</span> <span data-redbull-label>Mode Prends tes ailes</span>
+        </button>
+      </p>
+      <p class="lite-status" data-redbull-status role="status" aria-live="polite">
+        Vol léger : la galerie s'allège encore pour les appareils modestes.
       </p>
     </div>
   </div>
 
   <div class="wrap">
     <ul class="stats" aria-label="Le musée en chiffres">
-      <li><strong>{{ count_total }}</strong> <span>réussites exposées</span></li>
-      <li><strong>{{ count_history }}</strong> <span>faits historiques</span></li>
-      <li><strong>{{ count_future }}</strong> <span>souvenirs du futur</span></li>
+      <li><strong>{{ count_total }}</strong> <span>exploits exposés</span></li>
+      <li><strong>{{ count_history }}</strong> <span>faits vérifiés</span></li>
+      <li><strong>{{ count_future }}</strong> <span>exploits du futur</span></li>
       <li><strong>{{ rooms|length }}</strong> <span>salles thématiques</span></li>
     </ul>
   </div>
@@ -114,7 +89,7 @@
       <circle cx="600" cy="50" r="13" fill="#ffd23f"/><circle cx="607" cy="45" r="11" fill="#5d7397"/>
       <rect x="334" y="70" width="532" height="10" fill="#e4ecf8"/>
       <rect x="350" y="80" width="500" height="24" fill="#b8c7de"/>
-      <text x="600" y="97" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="4" fill="#253a5c">MUSÉE DES RÉUSSITES · MMVI – MMXLVI</text>
+      <text x="600" y="97" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="4" fill="#253a5c">MUSÉE DES AILES · MMVI – MMXLVI</text>
       <g>
         <rect x="364" y="104" width="472" height="8" fill="#94a8c7"/>
         <g fill="url(#col)">
@@ -140,16 +115,16 @@
       </g>
       <rect y="268" width="1200" height="32" fill="#071a20"/>
     </svg>
-    <a class="facade-door" href="#frise"><span>Entrer dans la Galerie du Temps</span></a>
+    <a class="facade-door" href="#frise"><span>Entrer dans la Galerie des Ailes</span></a>
   </div>
 
   <div class="hero-foot">
     <aside class="wrap memo hero-memo" aria-label="Le mot du guide">
       <div class="memo-avatar" aria-hidden="true">🤖</div>
       <p>
-        « Je suis <strong>Mémo</strong>, votre guide temporel. Mes souvenirs du futur s'effacent pendant la nuit et auront disparu à 8 h 01 :
-        les tableaux venus de 2046 pâlissent peu à peu. Vous pouvez raviver un souvenir, ou couper l'effet dans le bouton « Affichage ».
-        Les textes, eux, restent toujours lisibles. »
+        « Je suis <strong>Mémo</strong>, votre guide. Commencez par la <a href="#frise">Galerie des Ailes</a>, un tableau par année,
+        puis visitez les <a href="#salles">six salles</a> : Formule 1, ciel, football, sports extrêmes, l'aventure Red Bull et les exploits du futur.
+        Les exploits venus de 2046 pâlissent jusqu'à 8 h 01 ; vous pouvez les raviver, ou couper l'effet dans « Affichage ». »
       </p>
     </aside>
   </div>

@@ -2,7 +2,7 @@
   <div class="wrap">
     <p class="section-kicker"><span class="kicker-index">Recherche</span> Dans tout le musée</p>
     <h2 id="titre-recherche"><span class="hl">Résultats</span> pour « {{ query }} »</h2>
-    <p role="status">{{ results|length }} réussite{{ results|length|pluralize }} trouvée{{ results|length|pluralize }}.</p>
+    <p role="status">{{ results|length }} exploit{{ results|length|pluralize }} trouvé{{ results|length|pluralize }}.</p>
     {% if results %}
       <ul class="result-list">
         {% for exhibit in results %}
@@ -17,7 +17,7 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p>Aucune réussite ne correspond. Essayez « Mars », « plastique », « Lépine » ou « Nobel ».</p>
+      <p>Aucun exploit ne correspond. Essayez « Stratos », « Verstappen », « Leipzig » ou « Rampage ».</p>
     {% endif %}
     <p><a href="{% url 'museum:home' %}#accueil">Effacer la recherche</a></p>
   </div>

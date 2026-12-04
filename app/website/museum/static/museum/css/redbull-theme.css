@@ -1,0 +1,175 @@
+/* =====================================================================
+   Thème « Prends tes ailes ! » — ambiance Red Bull pour tout le musée.
+   Une seule couche chargée après museum.css et gallery.css : elle ne fait que redéfinir
+   les couleurs et quelques accents (bleu nuit profond, rouge course, jaune soleil, argent,
+   titres en capitales italiques, bandes de vitesse). Retirer la ligne <link> de base.html
+   suffit à retrouver le thème d'origine. Aucune image ni police externe.
+   ===================================================================== */
+
+:root {
+  --rb-navy-0: #040a22;
+  --rb-navy-1: #0b1846;
+  --rb-navy-2: #142a6e;
+  --rb-blue: #1d3b9c;
+  --rb-red: #db0a40;
+  --rb-red-soft: #ff5a7a;      /* rouge éclairci pour le texte sur fond sombre (contraste AA) */
+  --rb-yellow: #ffc906;
+  --rb-silver: #c9d1e6;
+
+  --night-0: var(--rb-navy-0);
+  --night-1: var(--rb-navy-1);
+  --night-2: var(--rb-navy-2);
+  --blue: var(--rb-blue);
+  --blue-bright: #2f5fd6;
+  --teal: var(--rb-red-soft);
+  --teal-strong: var(--rb-red);
+  --teal-deep: #071233;
+  --teal-deep-2: #0c1b4a;
+  --yellow: var(--rb-yellow);
+  --yellow-soft: #ffdb4d;
+  --muted: #b9c3de;
+  --focus: #ffe27a;
+  --border: rgba(219, 10, 64, .35);
+  --rb-stripes: linear-gradient(90deg, var(--rb-red) 0 62%, var(--rb-navy-0) 62% 64%, var(--rb-yellow) 64% 100%);
+}
+
+body { background: var(--teal-deep); }
+button, input, select, textarea { font-family: inherit; }
+
+/* ---------- Boutons : biseautés et en italique, comme une ligne de départ ---------- */
+.button {
+  border-radius: 4px;
+  font-style: italic;
+  letter-spacing: .08em;
+}
+.button:hover { box-shadow: 0 8px 22px rgba(219, 10, 64, .35); }
+.button-primary { border-color: var(--rb-red); background: var(--rb-red); color: #fff; }
+.button-primary:hover { border-color: var(--rb-yellow); background: var(--rb-yellow); color: var(--rb-navy-0); }
+.button-ghost { border-color: rgba(201, 209, 230, .55); color: var(--rb-silver); }
+.button-ghost:hover { border-color: var(--rb-yellow); color: var(--rb-yellow); }
+
+/* ---------- Barre de navigation : bleu nuit, liseré rouge et jaune ---------- */
+.navbar {
+  position: relative;
+  background: var(--rb-navy-1);
+  border-bottom: 0;
+}
+.navbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--rb-stripes);
+  pointer-events: none;
+}
+.brand { font-style: italic; }
+.brand-sub { color: var(--rb-silver); }
+.main-nav a { color: var(--rb-silver); }
+.main-nav a:hover,
+.main-nav a[aria-current] { color: var(--rb-yellow); border-bottom-color: var(--rb-red); }
+
+/* ---------- Héros : ciel bleu Red Bull, soleil jaune, bandes de vitesse ---------- */
+.hero {
+  background:
+    radial-gradient(circle at 82% 28%, rgba(255, 201, 6, .32) 0, rgba(255, 201, 6, .08) 18%, transparent 34%),
+    linear-gradient(180deg, #030820 0%, #0b1846 38%, #1d3b9c 78%, #2f5fd6 100%);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  bottom: 12%;
+  width: 70%;
+  height: 4.5rem;
+  background:
+    linear-gradient(var(--rb-red), var(--rb-red)) 0 0 / 100% 58% no-repeat,
+    linear-gradient(var(--rb-yellow), var(--rb-yellow)) 0 100% / 100% 22% no-repeat;
+  opacity: .5;
+  transform: skewY(-8deg);
+  pointer-events: none;
+}
+.hero-dates { color: var(--rb-yellow); }
+.h1-small { color: var(--rb-yellow); font-style: italic; }
+.h1-big {
+  font-style: italic;
+  text-shadow: 4px 4px 0 var(--rb-red), -2px -2px 0 var(--rb-navy-0), 2px -2px 0 var(--rb-navy-0), -2px 2px 0 var(--rb-navy-0), 0 12px 30px rgba(0, 0, 0, .5);
+}
+.h1-mid { font-style: italic; }
+.hero-span i { border-top-color: var(--rb-red); }
+.redbull-lite-button { border-color: var(--rb-yellow); color: var(--rb-yellow); }
+.lite-status strong { color: var(--rb-yellow); }
+.hero-foot { background: var(--teal-deep); }
+
+/* ---------- Logo officiel Red Bull (fichier déposé dans img/), sinon titre typographique ---------- */
+.brand-logo { display: block; width: auto; height: 2.6rem; flex: none; }
+.hero-logo { display: block; width: 100%; max-width: 26rem; height: auto; margin-inline: auto; }
+.hero-wordmark {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  margin: 0;
+  color: #fff;
+  font: italic 800 clamp(4rem, 11vw, 8rem)/.85 var(--font-display);
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  text-shadow: 5px 5px 0 var(--rb-red), 0 16px 36px rgba(0, 0, 0, .45);
+}
+.hero-wordmark span { text-align: center; }
+.hero-wordmark small {
+  padding: .3rem .9rem;
+  border-radius: 4px;
+  background: var(--rb-yellow);
+  color: var(--rb-navy-0);
+  font: italic 700 clamp(1.1rem, 2.4vw, 1.5rem)/1 var(--font-display);
+  letter-spacing: .08em;
+  text-shadow: none;
+}
+
+/* ---------- Sections : bande de départ rouge et jaune, titres en italique ---------- */
+.section-block { border-top: 4px solid transparent; border-image: var(--rb-stripes) 1; }
+.section-alt { background: radial-gradient(ellipse at 50% 0%, var(--rb-navy-2), var(--rb-navy-0) 72%); }
+.section-gallery { background: radial-gradient(ellipse at 50% 0%, #1d3b9c, var(--rb-navy-0) 70%); }
+/* Le petit tracé pointillé entre deux sections devient un chevron de vitesse. */
+.section-block::before {
+  top: -26px;
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 48px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 48'><path d='M6 6l20 18L6 42' fill='none' stroke='%23db0a40' stroke-width='7' stroke-linejoin='round'/><path d='M24 6l20 18-20 18' fill='none' stroke='%23ffc906' stroke-width='7' stroke-linejoin='round'/></svg>") no-repeat center / contain;
+  transform: rotate(90deg);
+}
+.section-block::after { color: var(--rb-silver); }
+.section-kicker { color: var(--rb-red-soft); }
+.kicker-index { border-color: var(--rb-yellow); color: var(--rb-yellow); font-style: italic; }
+.section-block h2 { color: #fff; font-style: italic; }
+.section-block h2 .hl { color: var(--rb-yellow); }
+
+/* ---------- Galerie des Ailes : la barre de progression prend les couleurs de la course ---------- */
+.gallery-progress span { background: linear-gradient(90deg, var(--rb-red), var(--rb-yellow)); }
+
+/* ---------- Couleurs des salles : rouge course, ciel, jaune, coucher de soleil, argent, futur ---------- */
+.theme-numerique { --theme: #ff5a7a; }
+.theme-cosmos { --theme: #8fb8ff; }
+.theme-ensemble { --theme: #ffc906; }
+.theme-planete { --theme: #ff9a52; }
+.theme-curiosites { --theme: #c9d1e6; }
+.theme-vivant { --theme: #cdb4ff; }
+
+/* ---------- Mémoire : les animations hors écran sont mises en pause (museum.js, gallery.js) ---------- */
+.is-resting, .is-resting *, .is-resting::after,
+.gallery[data-asleep] * { animation-play-state: paused !important; }
+
+/* ---------- Pied de page ---------- */
+.site-footer { border-top: 4px solid transparent; border-image: var(--rb-stripes) 1; background: var(--rb-navy-0); }
+
+/* Contraste renforcé et impression : on laisse les réglages d'accessibilité d'origine décider. */
+.pref-contrast .section-block,
+.pref-contrast .site-footer { border-image: none; border-top-color: #fff; }
+.pref-contrast .hero::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .button:hover { transform: none; }
+}
+@media print {
+  .hero::after, .navbar::after { display: none; }
+}

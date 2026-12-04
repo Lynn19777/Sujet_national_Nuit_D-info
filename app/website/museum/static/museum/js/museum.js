@@ -1,4 +1,4 @@
-// Musée des réussites de l'Humanité : petites améliorations progressives.
+// Musée des Ailes (exploits Red Bull) : petites améliorations progressives.
 // Tout le contenu reste accessible sans ce script.
 (function () {
   "use strict";
@@ -152,7 +152,7 @@
   }
 
   function updateClocks(start, end, now) {
-    if (!since || !until) return;
+    if (!since || !until || !barShown()) return; // barre masquée : inutile de reconstruire les chiffres
     if (now < start) {
       sinceLabel.textContent = "La Nuit commence dans";
       chalk(since, start - now);
@@ -171,8 +171,32 @@
     }
   }
 
-  updateMemory();
-  window.setInterval(updateMemory, 1000);
+  // Défi « Prends tes ailes ! » : pas de minuterie inutile. La barre du compte à rebours n'est mise à jour
+  // chaque seconde que si elle est affichée ; sinon, une fois par minute suffit pour l'effacement des souvenirs
+  // (1 % toutes les neuf minutes). Onglet caché : plus rien ne tourne.
+  var memoryTimer = 0;
+  function barShown() {
+    return Boolean(bar && bar.getClientRects().length);
+  }
+  function tickMemory() {
+    memoryTimer = 0;
+    updateMemory();
+    if (!document.hidden) memoryTimer = window.setTimeout(tickMemory, barShown() ? 1000 : 60000);
+  }
+  document.addEventListener("visibilitychange", function () {
+    window.clearTimeout(memoryTimer);
+    memoryTimer = 0;
+    if (!document.hidden) tickMemory();
+  });
+  tickMemory();
+
+  // Les décors animés (ciel du héros, aube du pied de page) s'arrêtent dès qu'ils quittent l'écran.
+  if ("IntersectionObserver" in window) {
+    var resting = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle("is-resting", !entry.isIntersecting); });
+    });
+    document.querySelectorAll(".hero, .site-footer").forEach(function (element) { resting.observe(element); });
+  }
 
   // ---------- Page unique : ouvrir le bloc visé par une ancre ----------
   // Un lien vers une pièce rangée dans un <details> fermé l'ouvre avant d'y défiler.
@@ -239,6 +263,35 @@
     Object.keys(linkFor).concat(["accueil", "recherche"]).forEach(function (id) {
       var section = document.getElementById(id);
       if (section) observer.observe(section);
+    });
+  }
+
+  // ---------- Défi Red Bull : mode Prends tes ailes ----------
+  var liteButton = document.querySelector("[data-redbull-lite]");
+  var liteStatus = document.querySelector("[data-redbull-status]");
+  var liteLabel = document.querySelector("[data-redbull-label]");
+
+  function memoryReport() {
+    return "Vol léger actif : décorations 3D réduites et animations suspendues.";
+  }
+
+  function setLiteMode(enabled, announceChange) {
+    root.classList.toggle("redbull-lite", enabled);
+    root.classList.toggle("pref-no-motion", enabled);
+    root.classList.toggle("pref-no-fade", enabled);
+    if (liteButton) {
+      liteButton.setAttribute("aria-pressed", enabled ? "true" : "false");
+      if (liteLabel) liteLabel.textContent = enabled ? "Désactiver le mode léger" : "Mode Prends tes ailes";
+    }
+    if (liteStatus) liteStatus.textContent = enabled ? memoryReport() : "Vol léger : la galerie s'allège encore pour les appareils modestes.";
+    writeStore("musee-redbull-lite", enabled);
+    if (announceChange) announce(enabled ? "Mode Prends tes ailes activé." : "Mode Prends tes ailes désactivé.");
+  }
+
+  if (liteButton) {
+    setLiteMode(readStore("musee-redbull-lite", false), false);
+    liteButton.addEventListener("click", function () {
+      setLiteMode(!root.classList.contains("redbull-lite"), true);
     });
   }
 })();

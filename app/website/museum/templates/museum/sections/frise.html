@@ -1,15 +1,15 @@
-{% load humanize %}<section id="frise" class="section-block section-gallery" data-frise data-view="gallery" aria-labelledby="titre-frise">
+<section id="frise" class="section-block section-gallery section-wings" data-frise data-view="gallery" aria-labelledby="titre-frise">
   <div class="wrap">
     <header class="section-head">
-      <p class="section-kicker"><span class="kicker-index">Aile 01</span> La Galerie du Temps</p>
-      <h2 id="titre-frise"><span class="hl">La frise</span> 2006 ⟶ 2046</h2>
-      <p class="lead">Chaque année est un tableau, de la première Nuit de l'Info en 2007 jusqu'en 2046. Avancez sous la verrière ; survolez une toile, elle se décolle du mur ; cliquez, elle vient à vous avec son cartel : ce qui se passait cette année-là, la Nuit de l'Info du moment, et ce qui allait suivre. Au bout du couloir : une faille temporelle, et l'aile des souvenirs du futur.</p>
+      <p class="section-kicker"><span class="kicker-index">Aile 01</span> La Galerie des Ailes</p>
+      <h2 id="titre-frise"><span class="hl">Red Bull</span> 2006 ⟶ 2046</h2>
+      <p class="lead">Quarante et un tableaux, un par année : les écuries, les records, les sauts et les envols qui ont donné des ailes à Red Bull, de 2006 à aujourd'hui. Avancez sous la verrière ; survolez une toile, elle se décolle du mur ; cliquez, elle vient à vous avec son cartel. Au bout du couloir : une faille temporelle, et les exploits que l'on a vus en 2046.</p>
     </header>
 
   {% if years %}
     <div class="gallery js-only" data-gallery>
       <div class="gallery-frame" data-gallery-frame>
-        <div class="gallery-viewport" data-gallery-viewport tabindex="0" role="group" aria-roledescription="galerie en 3D" aria-label="Galerie du Temps. Flèche haut pour avancer, flèche bas pour reculer, Tab pour passer d'un tableau à l'autre, Entrée pour ouvrir un tableau.">
+        <div class="gallery-viewport" data-gallery-viewport tabindex="0" role="group" aria-roledescription="galerie en 3D" aria-label="Galerie des Ailes. Flèche haut pour avancer, flèche bas pour reculer, Tab pour passer d'un tableau à l'autre, Entrée pour ouvrir un tableau.">
           <div class="gallery-head" data-gallery-head>
             <div class="gallery-world" data-gallery-world>
 
@@ -20,16 +20,16 @@
 
               <div class="bay bay-entrance" data-bay="-1" data-kind="entrance" data-label="Hall d'entrée">
                 {% include "museum/includes/gallery_shell.html" with keystone="MMVI" %}
-                <div class="gallery-banner" aria-hidden="true"><span>La Galerie du Temps</span><small>2006 ⟶ 2046</small></div>
+                <div class="gallery-banner" aria-hidden="true"><span>La Galerie des Ailes</span><small>Red Bull · 2006 ⟶ 2046</small></div>
                 <div class="wall-panel wall-panel-left" aria-hidden="true">
-                  <p class="panel-kicker">Aile de l'histoire vérifiée</p>
+                  <p class="panel-kicker">Aile des exploits vérifiés</p>
                   <p class="panel-title">2006 ⟶ 2026</p>
-                  <p>Des faits réels, des découvertes vérifiées, des nuits blanches bien réelles.</p>
+                  <p>Des titres, des records et des sauts bien réels. Lancé en Autriche le 1er avril 1987, Red Bull a inventé les boissons énergisantes.</p>
                 </div>
                 <div class="wall-panel wall-panel-right" aria-hidden="true">
                   <p class="panel-kicker">Puis la faille…</p>
                   <p class="panel-title">2027 ⟶ 2046</p>
-                  <p>Les souvenirs du futur. Ils pâlissent jusqu'à 8 h 01 : visitez-les vite.</p>
+                  <p>Les exploits du futur. Ils pâlissent jusqu'à 8 h 01 : visitez-les vite.</p>
                 </div>
               </div>
 
@@ -41,12 +41,12 @@
                     <div class="portal-floor" aria-hidden="true"></div>
                     <div class="wall-panel wall-panel-left" aria-hidden="true">
                       <p class="panel-kicker">Décembre 2026</p>
-                      <p class="panel-title">Fin de l'histoire vérifiée</p>
+                      <p class="panel-title">Prends tes ailes !</p>
                       <p>Un prompt tapé au hasard, une faille s'ouvre. Ce qui suit n'est pas encore arrivé.</p>
                     </div>
                     <div class="wall-panel wall-panel-right" aria-hidden="true">
                       <p class="panel-kicker">Attention</p>
-                      <p class="panel-title">Souvenirs du futur</p>
+                      <p class="panel-title">Exploits du futur</p>
                       <p>Fictions rapportées de 2046. Elles s'effacent au lever du jour.</p>
                     </div>
                   {% else %}
@@ -57,7 +57,7 @@
                       <div class="wall-panel wall-panel-right" aria-hidden="true">
                         <p class="panel-kicker">Cimaise libre</p>
                         <p class="panel-title">Réservée</p>
-                        <p>Ce mur attend la prochaine réussite de l'Humanité. Peut-être la vôtre ?</p>
+                        <p>Ce mur attend le prochain exploit. Peut-être le vôtre ?</p>
                       </div>
                     {% endif %}
                   {% endif %}
@@ -68,7 +68,7 @@
                 {% include "museum/includes/gallery_shell.html" with keystone="MMXLVI" %}
                 <div class="end-wall" aria-hidden="true">
                   <div class="end-window"><span class="end-sun"></span></div>
-                  <p class="end-caption">MMXLVI · Le jour se lève</p>
+                  <p class="end-caption">MMXLVI · Prenez vos ailes</p>
                 </div>
               </div>
 
@@ -119,8 +119,8 @@
           <section class="cartel-panel" aria-label="Cartel du tableau">
             <nav class="cartel-tabs" aria-label="Parties du cartel">
               <button type="button" data-cartel-jump="cartel-annee">L'année</button>
-              <button type="button" data-cartel-jump="cartel-reussites">Les réussites</button>
-              <button type="button" data-cartel-jump="cartel-nuit">La Nuit de l'Info</button>
+              <button type="button" data-cartel-jump="cartel-exploits">Les exploits</button>
+              <button type="button" data-cartel-jump="cartel-chiffre">Le chiffre</button>
               <button type="button" data-cartel-jump="cartel-suite">Et ensuite ?</button>
             </nav>
             <div class="cartel-text" data-cartel-text tabindex="-1"></div>
@@ -133,108 +133,55 @@
         </div>
       </dialog>
 
-      {% if night_chart %}
-        {# Un seul histogramme pour tous les cartels : gallery.js le place et met l'année en jaune. #}
-        <template id="night-chart">
-          <figure class="night-chart">
-            <svg viewBox="0 0 228 74" role="img" aria-label="Nombre de participants à chaque Nuit de l'Info, de 2007 à 2025 ; l'édition du tableau est en jaune.">
-              {% for bar in night_chart %}
-                <rect x="{{ bar.x }}" y="{{ bar.y }}" width="9" height="{{ bar.height }}" rx="1.5" data-year="{{ bar.year }}"><title>{{ bar.year }} : {{ bar.participants|intcomma }} participants</title></rect>
-              {% endfor %}
-              <text x="0" y="73" class="chart-axis">2007</text>
-              <text x="225" y="73" text-anchor="end" class="chart-axis">2025</text>
-            </svg>
-            <figcaption>Participants à chaque édition, de 2007 à 2025</figcaption>
-          </figure>
-        </template>
-      {% endif %}
-
       {% for group in years %}
         <template id="cartel-{{ group.year }}">
-          {% with chronicle=group.chronicle %}
+          {% with entry=group.entry %}
             <header class="cartel-header">
-              <p class="cartel-kicker">Tableau n° {{ group.number }} · {% if group.is_future %}Aile des souvenirs du futur{% else %}Aile de l'histoire vérifiée{% endif %}</p>
+              <p class="cartel-kicker">Tableau n° {{ group.number }} · {% if group.is_future %}Aile des exploits du futur{% else %}Aile des exploits vérifiés{% endif %}</p>
               <h3 class="cartel-year" id="cartel-heading">{{ group.year }}</h3>
-              <p class="cartel-title"><em>{{ group.painting.title }}</em></p>
-              <p class="cartel-technique">{{ group.painting.style }} · huile numérique sur toile</p>
+              <p class="cartel-title"><em>{{ entry.title }}</em></p>
+              <p class="cartel-technique">{{ entry.style }} · huile numérique sur toile</p>
             </header>
             {% if group.is_future %}
               <p class="notice-inline"><strong>Souvenir du futur :</strong> ce tableau a été peint de mémoire, au retour de 2046. Tout ce qu'il raconte est une fiction, imaginée pour inspirer.</p>
             {% endif %}
 
-            {% if chronicle %}
-              <section class="cartel-section" id="cartel-annee" aria-labelledby="cartel-annee-titre">
-                <h4 id="cartel-annee-titre">{% if group.is_future %}Ce que racontent les souvenirs de {{ group.year }}{% else %}Ce qui se passait en {{ group.year }}{% endif %}</h4>
-                <p>{{ chronicle.context }}</p>
-              </section>
-            {% endif %}
+            <section class="cartel-section" id="cartel-annee" aria-labelledby="cartel-annee-titre">
+              <h4 id="cartel-annee-titre">{% if group.is_future %}Ce que racontent les souvenirs de {{ group.year }}{% else %}Ce qui se passait en {{ group.year }}{% endif %}</h4>
+              <p>{{ entry.context }}</p>
+            </section>
 
-            {% if group.exhibits %}
-              <section class="cartel-section" id="cartel-reussites" aria-labelledby="cartel-reussites-titre">
-                <h4 id="cartel-reussites-titre">{{ group.exhibits|length }} réussite{{ group.exhibits|length|pluralize }} sur la toile</h4>
-                {% for exhibit in group.exhibits %}
-                  <details class="cartel-piece theme-{{ exhibit.room.theme }}"{% if forloop.first %} open{% endif %}>
-                    <summary>
-                      <span class="cartel-icon" aria-hidden="true">{{ exhibit.icon }}</span>
-                      <span class="cartel-piece-title">{{ exhibit.title }}</span>
-                    </summary>
-                    <p class="badges">
-                      <span class="badge badge-{{ exhibit.memory }}">{{ exhibit.get_memory_display }}</span>
-                      <span class="badge">{{ exhibit.get_origin_display }}</span>
-                      <span class="badge">{{ exhibit.room.name }}</span>
-                    </p>
-                    <p class="cartel-summary">{{ exhibit.summary }}</p>
-                    <dl class="facts-compact">
-                      <div><dt>Qui ?</dt><dd>{{ exhibit.who }}</dd></div>
-                      {% if exhibit.place %}<div><dt>Où ?</dt><dd>{{ exhibit.place }}</dd></div>{% endif %}
-                    </dl>
-                    {{ exhibit.description|linebreaks }}
-                    <p><strong>Ce que ça a changé :</strong> {{ exhibit.impact }}</p>
-                    <p><a href="#reussite-{{ exhibit.slug }}" data-cartel-leave>Retrouver la pièce dans la {{ exhibit.room.name }} ⟶</a></p>
-                  </details>
-                {% endfor %}
-              </section>
-            {% endif %}
+            <section class="cartel-section" id="cartel-exploits" aria-labelledby="cartel-exploits-titre">
+              <h4 id="cartel-exploits-titre">{{ entry.exploits|length }} exploit{{ entry.exploits|length|pluralize }} sur la toile</h4>
+              {% for exploit in entry.exploits %}
+                <details class="cartel-piece"{% if forloop.first %} open{% endif %}>
+                  <summary>
+                    <span class="cartel-icon" aria-hidden="true">{{ exploit.icon }}</span>
+                    <span class="cartel-piece-title">{{ exploit.title }}</span>
+                  </summary>
+                  <p class="badges">
+                    <span class="badge badge-{% if group.is_future %}futur{% else %}histoire{% endif %}">{% if group.is_future %}Souvenir du futur{% else %}Histoire vérifiée{% endif %}</span>
+                    <span class="badge">{{ entry.style }}</span>
+                  </p>
+                  <p class="cartel-summary">{{ exploit.text }}</p>
+                </details>
+              {% endfor %}
+            </section>
 
-            {% if chronicle and chronicle.edition %}
-              <section class="cartel-section cartel-night" id="cartel-nuit" aria-labelledby="cartel-nuit-titre">
-                <h4 id="cartel-nuit-titre"><span aria-hidden="true">🌙</span> La Nuit de l'Info en {{ group.year }}</h4>
-                {% if chronicle.has_night_record %}
-                  <p class="night-edition"><span class="night-badge">{{ chronicle.edition_label }}</span> {{ chronicle.night_dates }}</p>
-                  <blockquote class="night-subject">
-                    <p>« {{ chronicle.night_subject }} »</p>
-                    {% if chronicle.night_partner %}<footer>Sujet lié à {{ chronicle.night_partner }}</footer>{% endif %}
-                  </blockquote>
-                  {% if chronicle.participants %}
-                    <ul class="night-figures" aria-label="La Nuit de l'Info {{ group.year }} en chiffres">
-                      <li><strong>{{ chronicle.participants|intcomma }}</strong> <span>participants</span></li>
-                      {% if chronicle.teams %}<li><strong>{{ chronicle.teams|intcomma }}</strong> <span>équipes</span></li>{% endif %}
-                      {% if chronicle.sites %}<li><strong>{{ chronicle.sites }}</strong> <span>sites</span></li>{% endif %}
-                      {% if chronicle.schools %}<li><strong>{{ chronicle.schools }}</strong> <span>écoles</span></li>{% endif %}
-                      {% if chronicle.challenges %}<li><strong>{{ chronicle.challenges }}</strong> <span>défis</span></li>{% endif %}
-                    </ul>
-                  {% endif %}
-                  {% if chronicle.night_note %}<p>{{ chronicle.night_note }}</p>{% endif %}
-                  {% if chronicle.participants and night_chart %}
-                    <div data-night-chart-slot></div>
-                  {% endif %}
-                  {% if group.year == 2026 %}
-                    <p class="cartel-source">Source : <a href="https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf" rel="noopener">sujet national 2026</a>.</p>
-                  {% else %}
-                    <p class="cartel-source">Sujet, dates et chiffres : <a href="https://www.nuitdelinfo.com/archives/{{ group.year }}" rel="noopener">archives officielles de la Nuit de l'Info</a>.</p>
-                  {% endif %}
-                {% elif group.is_future %}
-                  <p>Ce sera la <strong>{{ chronicle.edition_label }}</strong>, si elle continue chaque année comme depuis 2007. Son sujet, comme toujours, restera secret jusqu'au coucher du soleil.</p>
+            {% if entry.figure %}
+              <section class="cartel-section cartel-night cartel-figure-block" id="cartel-chiffre" aria-labelledby="cartel-chiffre-titre">
+                <h4 id="cartel-chiffre-titre"><span aria-hidden="true">🪽</span> Le chiffre de {{ group.year }}</h4>
+                <p class="wings-figure"><strong>{{ entry.figure }}</strong> <span>{{ entry.figure_label }}</span></p>
+                {% if group.year == 2025 or group.year == 2026 %}
+                  <p class="cartel-source">Source : <a href="https://www.nuitdelinfo.com/defis/01a22c65-1a7a-7ec5-af15-6634b2c866b0" rel="noopener">fiche du défi « Prends tes ailes ! »</a>.</p>
                 {% endif %}
               </section>
             {% endif %}
 
-            {% if chronicle %}
-              <section class="cartel-section" id="cartel-suite" aria-labelledby="cartel-suite-titre">
-                <h4 id="cartel-suite-titre">{% if group.is_future %}Ce qui est attendu ensuite{% else %}Ce qui allait suivre{% endif %}</h4>
-                <p>{{ chronicle.outlook }}</p>
-              </section>
-            {% endif %}
+            <section class="cartel-section" id="cartel-suite" aria-labelledby="cartel-suite-titre">
+              <h4 id="cartel-suite-titre">{% if group.is_future %}Ce qui est attendu ensuite{% else %}Ce qui allait suivre{% endif %}</h4>
+              <p>{{ entry.outlook }}</p>
+            </section>
 
             {% if group.is_future %}
               <p class="cartel-revive"><button type="button" class="button" data-revive="annee-{{ group.year }}">Raviver ce tableau</button></p>
@@ -245,44 +192,32 @@
     </div>
   {% endif %}
 
+  {# Sans JavaScript, la galerie s'affiche en frise : tout le contenu reste lisible. #}
   <div class="wrap timeline-list" data-timeline-list>
-    {% if years %}
-      <ol class="timeline">
-        {% for group in years %}
-          {% if group.now_marker %}
-            <li class="timeline-now">
-              <p><span aria-hidden="true">⏳</span> Décembre 2026 : vous êtes ici. La suite est faite de souvenirs du futur.</p>
-            </li>
-          {% endif %}
-          <li class="timeline-year{% if group.is_future %} is-future{% endif %}">
-            <h3 class="timeline-label">{{ group.year }}</h3>
-            {% if group.chronicle %}
-              <p class="timeline-context">{{ group.chronicle.context }}</p>
-              {% if group.chronicle.has_night_record %}
-                <p class="timeline-night"><span aria-hidden="true">🌙</span> <strong>{{ group.chronicle.edition_label }}</strong> : « {{ group.chronicle.night_subject }} »{% if group.chronicle.participants %} · {{ group.chronicle.participants|intcomma }} participants{% endif %}.</p>
-              {% endif %}
-            {% endif %}
-            {% if group.exhibits %}<ul class="timeline-items">
-              {% for exhibit in group.exhibits %}
-                <li class="timeline-item theme-{{ exhibit.room.theme }}">
-                  <span class="timeline-icon{% if exhibit.is_future %} memory-fade{% endif %}" aria-hidden="true"{% if exhibit.is_future %} data-memory="{{ exhibit.slug }}"{% endif %}>{{ exhibit.icon }}</span>
-                  <div>
-                    <h4><a href="#reussite-{{ exhibit.slug }}">{{ exhibit.title }}</a></h4>
-                    <p>{{ exhibit.summary }}</p>
-                    <p class="badges">
-                      <span class="badge badge-{{ exhibit.memory }}">{{ exhibit.get_memory_display }}</span>
-                      <span class="badge">{{ exhibit.get_origin_display }}</span>
-                      <span class="badge">{{ exhibit.room.name }}</span>
-                    </p>
-                  </div>
-                </li>
-              {% endfor %}
-            </ul>{% endif %}
+    <ol class="timeline">
+      {% for group in years %}
+        {% if group.now_marker %}
+          <li class="timeline-now">
+            <p><span aria-hidden="true">⏳</span> Décembre 2026 : vous êtes ici. La suite est faite de souvenirs du futur.</p>
           </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p>Aucune réussite ne correspond à ces filtres. <a href="{% url 'museum:home' %}#frise">Afficher toute la frise</a>.</p>
-    {% endif %}
+        {% endif %}
+        <li class="timeline-year{% if group.is_future %} is-future{% endif %}">
+          <h3 class="timeline-label">{{ group.year }} · {{ group.entry.title }}</h3>
+          <p class="timeline-context">{{ group.entry.context }}</p>
+          <ul class="timeline-items">
+            {% for exploit in group.entry.exploits %}
+              <li class="timeline-item">
+                <span class="timeline-icon{% if group.is_future %} memory-fade{% endif %}" aria-hidden="true"{% if group.is_future %} data-memory="annee-{{ group.year }}"{% endif %}>{{ exploit.icon }}</span>
+                <div>
+                  <h4>{{ exploit.title }}</h4>
+                  <p>{{ exploit.text }}</p>
+                  <p class="badges"><span class="badge badge-{% if group.is_future %}futur{% else %}histoire{% endif %}">{% if group.is_future %}Souvenir du futur{% else %}Histoire vérifiée{% endif %}</span></p>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ol>
   </div>
 </section>

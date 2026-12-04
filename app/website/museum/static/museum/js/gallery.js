@@ -1,4 +1,4 @@
-// La Galerie du Temps : marcher dans un couloir de musée en CSS 3D, et décrocher ses tableaux.
+// La Galerie des Ailes : marcher dans un couloir de musée en CSS 3D, et décrocher ses tableaux.
 // Sans JavaScript, la frise s'affiche en liste ; ce script construit la visite.
 (function () {
   "use strict";
@@ -21,6 +21,10 @@
 
 
   var section = gallery.closest("[data-frise]");
+  // La frise en liste ne sert que sans JavaScript : la galerie 3D étant active, on la retire de la page
+  // (plusieurs centaines d'éléments en moins en mémoire). Le même contenu est dans les cartels.
+  var fallbackList = section && section.querySelector("[data-timeline-list]");
+  if (fallbackList && !document.querySelector("[data-view-toggle]")) fallbackList.remove();
   var frame = gallery.querySelector("[data-gallery-frame]");
   var viewport = gallery.querySelector("[data-gallery-viewport]");
   var head = gallery.querySelector("[data-gallery-head]");
@@ -32,6 +36,8 @@
   bays.forEach(function (bay) { bayAt[bay.getAttribute("data-bay")] = bay; });
   var END = Number(bays[bays.length - 1].getAttribute("data-bay"));
   var paintings = Array.prototype.slice.call(world.querySelectorAll("[data-painting]"));
+  // Défi Red Bull « Prends tes ailes ! » : chaque toile est une image à part, sans src dans le HTML.
+  var canvases = paintings.map(function (painting) { return painting.querySelector("img[data-src]"); });
   var statusEl = gallery.querySelector("[data-gallery-status]");
   var progressEl = gallery.querySelector("[data-gallery-progress]");
   var prevButton = gallery.querySelector("[data-gallery-prev]");
@@ -90,6 +96,7 @@
       if (behind && bay.contains(document.activeElement)) viewport.focus({ preventScroll: true });
       bay.classList.toggle("is-behind", behind);
     });
+    syncCanvases();
   }
 
   // Une fois arrivé : on retire les travées franchies et on ramène le décor au budget normal.
@@ -101,6 +108,26 @@
   world.addEventListener("transitionend", function (event) {
     if (event.target === world && event.propertyName === "transform") settle();
   });
+
+  // ---------------------------------------------------------- toiles à la demande (défi Red Bull)
+  // Seules les toiles des travées dessinées en détail sont chargées et décodées ; les autres perdent leur
+  // src, ce qui permet au navigateur de libérer leur image. Galerie hors écran ou cartel ouvert : seule
+  // la toile décrochée reste chargée. Les toiles reviennent du cache, sans nouveau téléchargement.
+  function syncCanvases() {
+    var resting = gallery.hasAttribute("data-asleep") || gallery.hasAttribute("data-inspecting");
+    paintings.forEach(function (painting, index) {
+      var img = canvases[index];
+      if (!img) return;
+      var bay = painting.parentElement;
+      var keep = painting === lifted || (!resting && !bay.classList.contains("is-out")
+        && !bay.classList.contains("is-far") && !bay.classList.contains("is-behind"));
+      if (keep) {
+        if (!img.getAttribute("src")) img.setAttribute("src", img.getAttribute("data-src"));
+      } else if (img.hasAttribute("src")) {
+        img.removeAttribute("src");
+      }
+    });
+  }
 
   // ---------------------------------------------------------- caméra
   function cameraZ(pos) {
@@ -162,6 +189,7 @@
       if (here) button.setAttribute("aria-current", "true");
       else button.removeAttribute("aria-current");
     });
+    syncCanvases();
   }
 
   function go(target) {
@@ -320,6 +348,7 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { gallery.toggleAttribute("data-asleep", !entry.isIntersecting); });
+      syncCanvases();
     }, { rootMargin: "150px 0px" }).observe(frame);
   }
 
@@ -453,7 +482,10 @@
     // Le fond est opaque : on décharge le couloir tant que le tableau est devant vous.
     window.clearTimeout(unloadTimer);
     unloadTimer = window.setTimeout(function () {
-      if (dialog.open && !closing) gallery.setAttribute("data-inspecting", "");
+      if (dialog.open && !closing) {
+        gallery.setAttribute("data-inspecting", "");
+        syncCanvases();
+      }
     }, motionAllowed() ? 500 : 0);
   }
 
@@ -468,6 +500,7 @@
     // invisible), puis le fond s'estompe pendant que le tableau repart.
     window.clearTimeout(unloadTimer);
     gallery.removeAttribute("data-inspecting");
+    syncCanvases();
     if (animate) await nextFrames();
     dialog.classList.remove("is-shown");
     if (animate) {
@@ -495,6 +528,7 @@
     busy = false;
     closing = false;
     gallery.removeAttribute("data-busy");
+    syncCanvases();
   }
 
   // Année précédente ou suivante : le couloir est déchargé, on raccroche et décroche sans animation.
@@ -504,11 +538,11 @@
     if (!next) return;
     gallery.setAttribute("data-instant", "");
     lifted.classList.remove("is-lifted", "is-landing");
+    lifted = next;
     position = Number(next.getAttribute("data-bay"));
     render();
     hidePassedBays();
     next.classList.add("is-lifted");
-    lifted = next;
     void world.offsetWidth;
     gallery.removeAttribute("data-instant");
     fillCartel(next);
@@ -575,6 +609,7 @@
       lifted = null;
       busy = false;
       gallery.removeAttribute("data-busy");
+      syncCanvases();
     }
   });
 

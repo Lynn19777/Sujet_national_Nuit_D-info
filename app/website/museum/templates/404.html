@@ -1,16 +1,16 @@
 {% extends "museum/base.html" %}
 
-{% block title %}Souvenir introuvable · Musée des réussites de l'Humanité{% endblock %}
+{% block title %}Page introuvable · Musée des Ailes{% endblock %}
 
 {% block content %}
 <div class="wrap page-header memo">
   <div class="memo-avatar" aria-hidden="true">🤖</div>
   <div>
-    <h1>Ce souvenir s'est effacé…</h1>
+    <h1>Cette page a pris ses ailes…</h1>
     <p class="lead">Mémo a beau chercher, cette page n'existe pas. Tout le musée tient sur une seule page : revenez à l'accueil pour le visiter.</p>
     <p class="hero-actions">
       <a class="button button-primary" href="{% url 'museum:home' %}">Retour au musée</a>
-      <a class="button" href="{% url 'museum:home' %}#frise">Parcourir la frise</a>
+      <a class="button" href="{% url 'museum:home' %}#frise">Entrer dans la Galerie des Ailes</a>
     </p>
   </div>
 </div>

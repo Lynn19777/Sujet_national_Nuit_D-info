@@ -1,9 +1,11 @@
-from types import SimpleNamespace
+import re
 
+from django.conf import settings
 from django.test import TestCase
 
+from . import redbull
 from .models import Exhibit, GuestbookEntry, Memory, Room, YearChronicle
-from .paintings import paint
+from .paintings import paint_redbull
 
 HOME = "/"
 SECTIONS = [
@@ -31,6 +33,19 @@ class SeedContentTests(TestCase):
 
     def test_every_future_year_is_a_memory_of_the_future(self):
         self.assertFalse(Exhibit.objects.filter(year__gt=2026, memory=Memory.HISTOIRE).exists())
+        self.assertFalse(Exhibit.objects.filter(year__lte=2026, memory=Memory.FUTUR).exists())
+
+    def test_every_room_is_about_red_bull(self):
+        self.assertEqual(
+            list(Room.objects.values_list("slug", flat=True)),
+            ["formule-1", "ciel", "football", "extreme", "aventure", "futur"],
+        )
+        self.assertFalse(Exhibit.objects.filter(slug__in=["crispr-cas9", "premiere-nuit-de-l-info"]).exists())
+        self.assertTrue(Exhibit.objects.filter(slug="stratos", year=2012).exists())
+
+    def test_only_red_bull_origins(self):
+        origins = set(Exhibit.objects.values_list("origin", flat=True))
+        self.assertTrue(origins <= {"pilote", "athlete", "equipe", "club", "ingenieurs", "marque"})
 
 
 class LandingPageTests(TestCase):
@@ -94,62 +109,42 @@ class LandingPageTests(TestCase):
         self.assertIn("default-src 'self'", self.response["Content-Security-Policy"])
         self.assertEqual(self.response["X-Frame-Options"], "DENY")
 
+    def test_home_page_is_about_red_bull(self):
+        self.assertContains(self.response, "Musée des Ailes")
+        self.assertContains(self.response, '<span class="h1-mid">Red Bull</span>')
+        self.assertNotContains(self.response, "de l'Humanité")
+        self.assertNotContains(self.response, "Galerie du Temps")
 
-class TimelineTests(TestCase):
-    def exhibits_in(self, response):
-        return [exhibit for group in response.context["years"] for exhibit in group["exhibits"]]
-
-    def test_filter_by_memory(self):
-        response = self.client.get(HOME, {"nature": "histoire"})
-        exhibits = self.exhibits_in(response)
-        self.assertTrue(exhibits)
-        self.assertTrue(all(exhibit.memory == "histoire" for exhibit in exhibits))
-
-    def test_filter_by_room_and_origin(self):
-        response = self.client.get(HOME, {"salle": "cabinet-des-curiosites", "origine": "lepine"})
-        exhibits = self.exhibits_in(response)
-        self.assertTrue(exhibits)
-        self.assertTrue(
-            all(e.room.slug == "cabinet-des-curiosites" and e.origin == "lepine" for e in exhibits)
-        )
-
-    def test_filters_leave_the_rooms_untouched(self):
-        response = self.client.get(HOME, {"nature": "histoire"})
-        shown_in_rooms = sum(len(room.exhibit_list) for room in response.context["rooms"])
-        self.assertEqual(shown_in_rooms, Exhibit.objects.count())
-
-    def test_invalid_filters_are_ignored(self):
-        response = self.client.get(HOME, {"nature": "inconnue", "salle": "<script>"})
-        self.assertEqual(response.context["timeline_count"], Exhibit.objects.count())
-        self.assertFalse(response.context["is_filtered"])
-
-    def test_present_marker_appears_once_before_the_future(self):
-        years = self.client.get(HOME).context["years"]
-        markers = [group for group in years if group["now_marker"]]
-        self.assertEqual(len(markers), 1)
-        self.assertEqual(markers[0]["year"], min(g["year"] for g in years if g["year"] > 2026))
+    def test_red_bull_memory_challenge_is_present(self):
+        self.assertContains(self.response, "Mode Prends tes ailes")
+        self.assertContains(self.response, "data-redbull-lite")
 
 
 class GalleryTests(TestCase):
-    """La frise devient la Galerie du Temps : un tableau par année, des travées, une faille."""
+    """La frise devient la Galerie des Ailes : Red Bull de 2006 à 2046, un tableau par année."""
 
     def setUp(self):
         self.response = self.client.get(HOME)
+        self.html = self.response.content.decode()
         self.bays = self.response.context["bays"]
 
     def hung_years(self, bays):
         return [group["year"] for bay in bays for group in (bay["left"], bay["right"]) if group]
 
-    def test_every_year_hangs_as_exactly_one_painting_with_its_cartel(self):
-        for year in sorted(set(Exhibit.objects.values_list("year", flat=True))):
+    def cartel(self, year):
+        start = self.html.index(f'<template id="cartel-{year}">')
+        return self.html[start : self.html.index("</template>", start)]
+
+    def test_one_red_bull_painting_per_year_from_2006_to_2046(self):
+        self.assertEqual([entry.year for entry in redbull.YEARS], list(range(2006, 2047)))
+        for year in range(2006, 2047):
             with self.subTest(year=year):
                 self.assertContains(self.response, f'data-painting data-year="{year}"', count=1)
                 self.assertContains(self.response, f'<template id="cartel-{year}">', count=1)
 
     def test_paintings_hang_in_chronological_order_two_per_bay(self):
         years = self.hung_years(self.bays)
-        self.assertEqual(years, sorted(years))
-        self.assertEqual(len(years), len(set(years)))
+        self.assertEqual(years, list(range(2006, 2047)))
         for bay in self.bays:
             self.assertFalse(bay["portal"] and (bay["left"] or bay["right"]))
 
@@ -162,68 +157,132 @@ class GalleryTests(TestCase):
         self.assertTrue(all(bay["future"] for bay in after))
 
     def test_time_machine_button_jumps_to_first_future_painting(self):
-        first_future_year = min(year for year in self.hung_years(self.bays) if year > 2026)
         self.assertContains(
             self.response,
-            f'class="is-future rail-time-machine" data-goto-year="{first_future_year}">Machine à remonter le temps</button>',
+            'class="is-future rail-time-machine" data-goto-year="2027">Machine à remonter le temps</button>',
+            count=1,
         )
-        self.assertNotContains(self.response, '<span>faille</span>')
 
-    def test_no_portal_when_only_history_is_shown(self):
-        bays = self.client.get(HOME, {"nature": "histoire"}).context["bays"]
-        self.assertFalse(any(bay["portal"] for bay in bays))
+    def test_every_cartel_tells_the_year_its_exploits_and_what_came_next(self):
+        for entry in redbull.YEARS:
+            with self.subTest(year=entry.year):
+                self.assertTrue(entry.context and entry.outlook and entry.exploits)
+                cartel = self.cartel(entry.year)
+                self.assertIn('id="cartel-annee"', cartel)
+                self.assertIn('id="cartel-exploits"', cartel)
+                self.assertIn('id="cartel-suite"', cartel)
+                self.assertEqual("cartel-chiffre" in cartel, bool(entry.figure))
 
-    def test_paintings_are_unique_and_identical_on_every_visit(self):
-        svgs = [str(group["painting"]["svg"]) for group in self.response.context["years"]]
-        self.assertEqual(len(set(svgs)), len(svgs))
-        again = [str(group["painting"]["svg"]) for group in self.client.get(HOME).context["years"]]
-        self.assertEqual(again, svgs)
+    def test_verified_history_is_told(self):
+        self.assertIn("Red Bull Stratos", self.cartel(2012))
+        self.assertIn("Toro Rosso", self.cartel(2008))
+        self.assertIn("13,969 milliards de canettes", self.cartel(2025))
+        self.assertIn("nuitdelinfo.com/defis/", self.cartel(2025))
 
-    def test_future_paintings_fade_and_can_be_revived(self):
+    def test_future_paintings_are_fiction_that_fades_and_can_be_revived(self):
+        cartel = self.cartel(2031)
+        self.assertIn("Souvenir du futur", cartel)
+        self.assertIn('data-revive="annee-2031"', cartel)
         self.assertContains(self.response, 'data-memory="annee-2031"')
-        self.assertContains(self.response, 'data-revive="annee-2031"')
         self.assertNotContains(self.response, 'data-memory="annee-2012"')
+        self.assertNotIn("Souvenir du futur", self.cartel(2012))
 
-    def test_filters_rehang_the_gallery(self):
-        response = self.client.get(HOME, {"salle": "cosmos"})
-        for group in response.context["years"]:
-            self.assertTrue(all(exhibit.room.slug == "cosmos" for exhibit in group["exhibits"]))
-        # Le graphique partagé des participants garde toutes les éditions ; seuls les tableaux changent.
-        self.assertNotContains(response, 'data-painting data-year="2007"')
-        self.assertNotContains(response, 'id="cartel-2007"')
+    def test_paintings_can_be_lifted_off_the_wall(self):
+        self.assertEqual(self.html.count('class="painting-ghost'), self.html.count("data-painting "))
+        self.assertIn("Cliquer pour décrocher", self.html)
 
-    def test_paintings_respect_the_content_security_policy(self):
-        for group in self.response.context["years"]:
-            svg = str(group["painting"]["svg"])
-            self.assertNotIn("style=", svg)
-            self.assertNotIn("<script", svg)
-
-    def test_painting_escapes_exhibit_icons(self):
-        room = SimpleNamespace(theme="cosmos")
-        exhibit = SimpleNamespace(icon="<b>x</b>", title="Test", room=room)
-        svg = str(paint(2030, [exhibit], future=True)["svg"])
-        self.assertIn("&lt;b&gt;", svg)
-        self.assertNotIn("<b>", svg)
-
-    def test_every_painting_style_can_be_drawn(self):
-        for theme in ("cosmos", "vivant", "planete", "numerique", "ensemble", "curiosites"):
-            with self.subTest(theme=theme):
-                exhibits = [SimpleNamespace(icon="✨", title=f"Pièce {i}", room=SimpleNamespace(theme=theme)) for i in range(3)]
-                painting = paint(2040, exhibits, future=False)
-                self.assertTrue(str(painting["svg"]).startswith("<svg"))
-                self.assertEqual(painting["title"], "Triptyque de 2040")
+    def test_rest_of_the_museum_is_unchanged(self):
+        for room in Room.objects.all():
+            with self.subTest(room=room.slug):
+                self.assertContains(self.response, f'id="{room.get_absolute_url().split("#")[1]}"', count=1)
+        self.assertContains(self.response, 'id="livre-d-or"')
 
 
-class ChronicleTests(TestCase):
-    """Chaque tableau raconte son année, la Nuit de l'Info du moment, et ce qui allait suivre."""
+class WingsChallengeTests(TestCase):
+    """Défi Red Bull « Prends tes ailes ! » : la galerie reste légère en mémoire."""
 
     def setUp(self):
         self.response = self.client.get(HOME)
         self.html = self.response.content.decode()
 
-    def cartel(self, year):
-        start = self.html.index(f'<template id="cartel-{year}">')
-        return self.html[start : self.html.index("</template>", start)]
+    def test_paintings_are_separate_images_loaded_on_demand(self):
+        self.assertEqual(self.html.count('class="painting-svg" data-src="/toiles/'), 41)
+        # Aucune toile n'est recopiée dans la page, et aucune n'a de src : gallery.js les charge à la demande.
+        self.assertNotIn('class="painting-svg" src=', self.html)
+        self.assertNotIn('<svg class="painting-svg"', self.html)
+
+    def test_page_stays_light(self):
+        self.assertLess(len(self.response.content), 350_000)
+
+    def test_painting_is_a_cached_svg_image(self):
+        response = self.client.get("/toiles/2012.svg")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/svg+xml; charset=utf-8")
+        self.assertIn("max-age=604800", response["Cache-Control"])
+        svg = response.content.decode()
+        self.assertTrue(svg.startswith("<svg"))
+        self.assertNotIn("<script", svg)
+        self.assertNotIn("style=", svg)
+
+    def test_paintings_are_unique_and_identical_on_every_visit(self):
+        svgs = [paint_redbull(entry) for entry in redbull.YEARS]
+        self.assertEqual(len(set(svgs)), len(svgs))
+        self.assertEqual(svgs, [paint_redbull(entry) for entry in redbull.YEARS])
+
+    def test_every_discipline_can_be_painted(self):
+        for discipline in redbull.DISCIPLINES:
+            with self.subTest(discipline=discipline):
+                entry = redbull.Year(2040, discipline, "Test", "c", (redbull.Exploit("<b>", "t", "x"),), "o")
+                svg = paint_redbull(entry)
+                self.assertTrue(svg.startswith("<svg"))
+                self.assertIn("&lt;b&gt;", svg)
+                self.assertNotIn("<b>", svg)
+
+    def test_unknown_years_have_no_painting(self):
+        for url in ("/toiles/2005.svg", "/toiles/2047.svg"):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_paintings_refuse_writes(self):
+        self.assertEqual(self.client.post("/toiles/2012.svg").status_code, 405)
+
+    def test_memory_limit_is_never_shown(self):
+        for page in (self.response, self.client.get("/toiles/2026.svg"), self.client.get("/toiles/2035.svg")):
+            self.assertNotContains(page, "300 Mo")
+            self.assertNotContains(page, "300 Mo")
+        self.assertNotContains(self.response, "data-wings-gauge")
+
+    def test_no_can_emblem_and_two_fonts_only(self):
+        self.assertNotContains(self.response, "🥫")
+        self.assertNotContains(self.response, "can-metal")
+        self.assertContains(self.response, 'class="hero-wordmark"')
+        css = "".join(
+            (settings.BASE_DIR / "museum/static/museum/css" / name).read_text(encoding="utf-8")
+            for name in ("museum.css", "gallery.css", "redbull-theme.css")
+        )
+        families = {f.strip() for f in re.findall(r'font-family:\s*"([^"]+)"', css)}
+        self.assertEqual(families, {"Barlow", "Barlow Condensed"})
+
+    def test_gallery_is_built_once_per_process(self):
+        self.assertIs(self.client.get(HOME).context["years"], self.response.context["years"])
+
+    def test_rooms_are_read_once_then_reused(self):
+        with self.assertNumQueries(1):  # seul le livre d'or est lu à chaque visite
+            self.client.get(HOME)
+
+    def test_editing_an_exhibit_refreshes_the_rooms(self):
+        exhibit = Exhibit.objects.get(slug="stratos")
+        exhibit.title = "Red Bull Stratos, le saut du siècle"
+        exhibit.save()
+        self.assertContains(self.client.get(HOME), "Red Bull Stratos, le saut du siècle")
+
+    def test_no_fallback_list_or_idle_timer_work_is_needed_server_side(self):
+        # La frise de secours existe pour les visiteurs sans JavaScript ; gallery.js la retire sinon.
+        self.assertContains(self.response, "data-timeline-list")
+
+
+class ChronicleTests(TestCase):
+    """Les chroniques de la Nuit de l'Info restent en base, même si la galerie raconte Red Bull."""
 
     def test_every_edition_from_2007_to_2026_has_a_chronicle(self):
         years = set(YearChronicle.objects.filter(year__lte=2026).values_list("year", flat=True))
@@ -235,55 +294,6 @@ class ChronicleTests(TestCase):
         self.assertEqual(YearChronicle.objects.get(year=2016).edition, 10)
         self.assertEqual(YearChronicle.objects.get(year=2026).edition, 20)
 
-    def test_official_figures_from_the_archives(self):
-        known = {2007: (202, 23), 2010: (1012, 115), 2016: (3064, 392), 2020: (1308, 226), 2025: (6177, 903)}
-        for year, (participants, teams) in known.items():
-            with self.subTest(year=year):
-                chronicle = YearChronicle.objects.get(year=year)
-                self.assertEqual((chronicle.participants, chronicle.teams), (participants, teams))
-
-    def test_every_nuit_de_l_info_hangs_in_the_gallery(self):
-        painted = {group["year"] for group in self.response.context["years"]}
-        self.assertTrue(set(range(2007, 2027)) <= painted)
-
-    def test_every_painting_has_a_context_and_an_outlook(self):
-        for group in self.response.context["years"]:
-            with self.subTest(year=group["year"]):
-                self.assertTrue(group["chronicle"].context)
-                self.assertTrue(group["chronicle"].outlook)
-                cartel = self.cartel(group["year"])
-                self.assertIn('id="cartel-annee"', cartel)
-                self.assertIn('id="cartel-suite"', cartel)
-
-    def test_cartel_tells_the_night_of_that_year(self):
-        cartel = self.cartel(2013)
-        self.assertIn('id="cartel-nuit"', cartel)
-        self.assertIn("7e Nuit de l&#x27;Info", cartel)
-        self.assertIn("Y-Commerce", cartel)
-        self.assertIn("nuitdelinfo.com/archives/2013", cartel)
-        self.assertIn("data-night-chart-slot", cartel)
-
-    def test_one_shared_chart_holds_every_edition(self):
-        start = self.html.index('<template id="night-chart">')
-        chart = self.html[start : self.html.index("</template>", start)]
-        self.assertEqual(chart.count("<rect "), 19)  # 2007 à 2025
-        self.assertIn('data-year="2020"', chart)
-
-    def test_years_with_only_a_nuit_become_nocturnes(self):
-        group = next(g for g in self.response.context["years"] if g["year"] == 2013)
-        self.assertEqual(group["exhibits"], [])
-        self.assertEqual(group["painting"]["title"], "La 7e Nuit de l'Info")
-        self.assertTrue(group["painting"]["style"].startswith("Nocturne de la Nuit de l'Info"))
-
-    def test_future_cartels_announce_the_edition_without_inventing_a_subject(self):
-        cartel = self.cartel(2031)
-        self.assertIn("25e Nuit de l&#x27;Info", cartel)
-        self.assertIn("restera secret", cartel)
-        self.assertIn("Souvenir du futur", cartel)
-
-    def test_paintings_can_be_lifted_off_the_wall(self):
-        self.assertEqual(self.html.count('class="painting-ghost'), self.html.count("data-painting "))
-        self.assertIn("Cliquer pour décrocher", self.html)
 
 
 class SearchTests(TestCase):
@@ -291,19 +301,19 @@ class SearchTests(TestCase):
         self.assertNotContains(self.client.get(HOME), 'id="recherche"')
 
     def test_search_finds_an_exhibit_and_links_to_its_card(self):
-        response = self.client.get(HOME, {"q": "crispr"})
+        response = self.client.get(HOME, {"q": "stratos"})
         self.assertContains(response, 'id="recherche"')
-        self.assertContains(response, 'href="#reussite-crispr-cas9"')
+        self.assertContains(response, 'href="#reussite-stratos"')
 
     def test_search_ignores_case_with_accents(self):
-        results = self.client.get(HOME, {"q": "LÉPINE"}).context["results"]
+        results = self.client.get(HOME, {"q": "ÉCURIE"}).context["results"]
         self.assertTrue(results)
-        self.assertTrue(all("lépine" in (e.who + e.title + e.summary + e.description).casefold() for e in results))
+        self.assertTrue(all("écurie" in (e.who + e.title + e.summary + e.description).casefold() for e in results))
 
     def test_search_without_results(self):
         response = self.client.get(HOME, {"q": "zzzzzz"})
         self.assertEqual(response.context["results"], [])
-        self.assertContains(response, "Aucune réussite ne correspond")
+        self.assertContains(response, "Aucun exploit ne correspond")
 
 
 class GuestbookTests(TestCase):
