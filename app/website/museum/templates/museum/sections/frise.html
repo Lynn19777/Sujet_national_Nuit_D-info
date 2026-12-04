@@ -53,9 +53,9 @@
           <div class="gallery-head" data-gallery-head>
             <div class="gallery-world" data-gallery-world>
 
-              {# Le vestibule, derrière la caméra au départ : seulement des murs, pour que regarder de côté ne montre jamais le vide. #}
-              <div class="bay bay-vestibule" data-bay="-2" data-kind="vestibule" aria-hidden="true">
-                {% include "museum/includes/gallery_shell.html" with keystone="" %}
+              {# Le col : un court bout de murs et de sol juste devant la caméra, pour que regarder de côté ne montre jamais le vide. #}
+              <div class="gallery-collar" data-gallery-collar aria-hidden="true">
+                <i class="bay-wall bay-wall-left"></i><i class="bay-wall bay-wall-right"></i><i class="bay-floor"></i>
               </div>
 
               <div class="bay bay-entrance" data-bay="-1" data-kind="entrance" data-label="Hall d'entrée">

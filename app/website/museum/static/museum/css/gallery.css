@@ -106,15 +106,44 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
 .bay > .painting { pointer-events: auto; }
 
 /* ---------- Budget de rendu (gallery.js) ----------
-   is-behind : travée franchie depuis plus d'un pas ; is-out : au-delà de la fenêtre visible ; toutes deux retirées du rendu.
-   is-trailing : la travée juste derrière la caméra, réduite à ses murs, son sol et sa voûte : presque entièrement hors
-   champ, elle borde les côtés de l'écran quand le regard suit la souris (sans elle, on verrait du noir).
+   is-behind : travée franchie ; is-out : au-delà de la fenêtre visible ; toutes deux retirées du rendu.
    is-far : les deux dernières travées visibles, en couleurs unies que le navigateur dessine sans texture. */
 .bay.is-behind,
 .bay.is-out,
-.bay.is-trailing > :not(.bay-wall):not(.bay-floor):not(.bay-vault),
 .gallery[data-asleep] .gallery-world,
 .gallery[data-asleep] .gallery-overlay { visibility: hidden; }
+
+/* Le col : 300 px de murs et de sol juste devant la travée courante. Quand le regard suit la souris, les bords
+   de l'écran découvrent cette zone ; sans lui on y verrait du noir. Il est court exprès : un plan qui s'approche
+   de l'œil est agrandi (et peint) d'autant, la travée entière derrière la caméra coûtait dix fois sa taille. */
+.gallery-collar {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.gallery-collar > * { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.gallery-collar .bay-wall,
+.gallery-collar.is-future .bay-wall { width: 300px; margin: -320px 0 0 -150px; box-shadow: none; }
+.gallery-collar .bay-wall-left { transform: translateX(-550px) translateZ(150px) rotateY(90deg); }
+.gallery-collar .bay-wall-right { transform: translateX(550px) translateZ(150px) rotateY(-90deg); }
+.gallery-collar .bay-floor {
+  height: 300px;
+  margin: -150px 0 0 -550px;
+  transform: translateY(320px) translateZ(150px) rotateX(90deg);
+  /* Damier calé sur celui de la travée (dont les cases tombent 8 px avant son entrée). */
+  background:
+    linear-gradient(90deg, transparent 0 calc(50% - 150px), #c9a24a calc(50% - 150px) calc(50% - 141px), #6e0f22 calc(50% - 141px) calc(50% + 141px), #c9a24a calc(50% + 141px) calc(50% + 150px), transparent calc(50% + 150px)),
+    linear-gradient(90deg, rgba(0, 0, 0, .38), transparent 18% 82%, rgba(0, 0, 0, .38)),
+    repeating-conic-gradient(from 45deg, #ece3d0 0 25%, #b9a787 0 50%) 0 -8px / 150px 150px;
+}
+.gallery-collar.is-future .bay-floor {
+  background:
+    linear-gradient(90deg, transparent 0 calc(50% - 3px), rgba(124, 255, 203, .95) calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)),
+    #17123a;
+}
 
 .bay.is-far .bay-wall { background: #a8977a; box-shadow: none; }
 .bay.is-far.is-future .bay-wall { background: #8a80bf; }
@@ -238,7 +267,8 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
   margin: -870px 0 0 -550px;
   border-radius: 550px 550px 0 0;
   transform: translateZ(calc(var(--far-len) * -1));
-  background: var(--far-end);
+  /* Le halo de la porte est un simple dégradé du mur : une ombre floue coûterait bien plus à peindre. */
+  background: radial-gradient(ellipse 30% 36% at 50% 82%, var(--far-glow), transparent 70%), var(--far-end);
 }
 .far-end::before {
   content: "";
@@ -250,7 +280,6 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
   margin-left: -150px;
   border-radius: 150px 150px 0 0;
   background: var(--far-door);
-  box-shadow: 0 0 90px 18px var(--far-glow);
 }
 
 /* ---------- Murs ---------- */
@@ -396,7 +425,12 @@ html.js [data-frise][data-view="list"] [data-gallery] { display: none; }
   transform: translate3d(0px, 71px, 300px) rotateY(0deg) scale(1.29);
   transition: transform .95s cubic-bezier(.65, 0, .25, 1);
 }
-.painting.is-landing { transition: transform .9s cubic-bezier(.65, 0, .25, 1); }
+.painting.is-landing {
+  pointer-events: none;
+  transform: translate3d(var(--x), -26px, -450px) rotateY(var(--ry)) scale(1);
+  transition: transform .9s cubic-bezier(.65, 0, .25, 1);
+}
+.painting[data-hover-suppressed] { pointer-events: none; }
 .gallery[data-busy] .painting:not(.is-lifted) { pointer-events: none; }
 .gallery[data-instant] .gallery-world,
 .gallery[data-instant] .painting { transition: none !important; }

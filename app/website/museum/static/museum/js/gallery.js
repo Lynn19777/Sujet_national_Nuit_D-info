@@ -26,6 +26,7 @@
   var head = gallery.querySelector("[data-gallery-head]");
   var world = gallery.querySelector("[data-gallery-world]");
   var fog = gallery.querySelector("[data-gallery-fog]");
+  var collar = gallery.querySelector("[data-gallery-collar]");
   var bays = Array.prototype.slice.call(world.querySelectorAll(".bay[data-kind]"));
   var bayAt = {};
   bays.forEach(function (bay) { bayAt[bay.getAttribute("data-bay")] = bay; });
@@ -40,8 +41,9 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var MIN = -1;
-  var MAX = END;             // on s'arrête dans la dernière salle, face à l'aube (le vestibule, derrière l'entrée, ne compte pas)
+  var MAX = END;             // on s'arrête dans la dernière salle, face à l'aube
   var position = MIN;
+  var walking = false;       // les tableaux ne sont pas sélectionnables pendant un déplacement de caméra
   var busy = false;          // un tableau est en vol ou décroché : la caméra ne bouge plus
 
   function motionAllowed() {
@@ -81,22 +83,18 @@
     bay.style.setProperty("--k", bay.getAttribute("data-bay"));
   });
 
-  // La travée qu'on vient de quitter reste dessinée, réduite à ses murs, son sol et sa voûte :
-  // elle borde les côtés de l'écran quand on regarde un peu à gauche ou à droite. Les plus anciennes disparaissent.
   function hidePassedBays() {
     bays.forEach(function (bay) {
-      var distance = Number(bay.getAttribute("data-bay")) - position;
-      var behind = distance < -1;
-      var trailing = distance === -1;
+      var behind = Number(bay.getAttribute("data-bay")) < position;
       // Le focus clavier ne doit pas disparaître avec la travée : il revient à la galerie.
-      if ((behind || trailing) && bay.contains(document.activeElement)) viewport.focus({ preventScroll: true });
+      if (behind && bay.contains(document.activeElement)) viewport.focus({ preventScroll: true });
       bay.classList.toggle("is-behind", behind);
-      bay.classList.toggle("is-trailing", trailing);
     });
   }
 
   // Une fois arrivé : on retire les travées franchies et on ramène le décor au budget normal.
   function settle() {
+    walking = false;
     render();
     hidePassedBays();
   }
@@ -120,13 +118,7 @@
     bays.forEach(function (bay) {
       var k = Number(bay.getAttribute("data-bay"));
       var distance = k - position;
-      // En reculant, la travée retrouvée réapparaît tout de suite, et celle de derrière revient en coque.
-      // (En avançant, la travée quittée ne devient une coque qu'à la fin du pas : voir hidePassedBays.)
-      if (distance >= 0) bay.classList.remove("is-behind", "is-trailing");
-      else if (distance === -1 && bay.classList.contains("is-behind")) {
-        bay.classList.remove("is-behind");
-        bay.classList.add("is-trailing");
-      }
+      if (distance >= 0) bay.classList.remove("is-behind"); // en reculant, la travée réapparaît tout de suite
       bay.classList.toggle("is-out", k - reach > WINDOW);
       // Tout le détail seulement autour du départ et de l'arrivée : les travées qu'on ne fait que survoler
       // pendant un long trajet restent en aplats (sinon la première image du trajet doit tout peindre).
@@ -134,6 +126,13 @@
       var nearEnd = distance >= -1 && distance < FAR;
       bay.classList.toggle("is-far", !nearStart && !nearEnd);
     });
+
+    // Le col se pose à l'entrée de la travée la plus proche du trajet : derrière lui, les travées franchies
+    // sont retirées ; lui reste, pour border l'écran quand le regard suit la souris.
+    var near = Math.min(from, position);
+    var nearBay = bayAt[String(near)];
+    collar.style.transform = "translateZ(" + -near * DEPTH + "px)";
+    collar.classList.toggle("is-future", Boolean(nearBay && nearBay.classList.contains("is-future")));
 
     // Au-delà des travées dessinées, le couloir continue en quelques plans unis qui s'assombrissent,
     // jusqu'à une porte éclairée : deux travées de long au plus, jamais plus loin que le bout du musée.
@@ -171,6 +170,7 @@
     if (next === position) return;
     var from = position;
     position = next;
+    walking = motionAllowed();
     render(from);
   }
 
@@ -207,11 +207,13 @@
   }
 
   function paintingAt(x, y) {
+    if (walking || busy) return null;
     var best = null;
     var bestArea = 0;
     paintings.forEach(function (painting) {
       var bay = painting.parentElement;
-      if (bay.classList.contains("is-behind") || bay.classList.contains("is-trailing") || bay.classList.contains("is-out")) return;
+      if (painting.classList.contains("is-landing") || painting.hasAttribute("data-hover-suppressed")
+        || bay.classList.contains("is-behind") || bay.classList.contains("is-out")) return;
       var box = painting.getBoundingClientRect();
       var ghost = painting.nextElementSibling;
       if (!contains(box, x, y) && !(ghost && contains(ghost.getBoundingClientRect(), x, y))) return;
@@ -224,7 +226,21 @@
     return best;
   }
 
+  function releaseLandingHover(x, y) {
+    paintings.forEach(function (painting) {
+      if (!painting.hasAttribute("data-hover-suppressed") || painting.classList.contains("is-landing")) return;
+      var box = painting.getBoundingClientRect();
+      var ghost = painting.nextElementSibling;
+      if (!contains(box, x, y) && !(ghost && contains(ghost.getBoundingClientRect(), x, y))) {
+        painting.removeAttribute("data-hover-suppressed");
+      }
+    });
+  }
+
   function setHovered(painting) {
+    if (painting && (painting.classList.contains("is-landing") || painting.hasAttribute("data-hover-suppressed"))) {
+      painting = null;
+    }
     if (painting === hovered) return;
     if (hovered) hovered.removeAttribute("data-hover");
     hovered = painting;
@@ -278,6 +294,7 @@
     lookFrame = window.requestAnimationFrame(function () {
       lookFrame = 0;
       if (busy || !lookTarget) return;
+      releaseLandingHover(lookTarget[0], lookTarget[1]);
       setHovered(paintingAt(lookTarget[0], lookTarget[1]));
       if (!motionAllowed()) return;
       lookBox = lookBox || viewport.getBoundingClientRect();
@@ -289,6 +306,7 @@
   viewport.addEventListener("pointerleave", function () {
     lookBox = null;
     lookTarget = null;
+    paintings.forEach(function (painting) { painting.removeAttribute("data-hover-suppressed"); });
     setHovered(null);
     if (!busy) head.style.transform = "";
   });
@@ -400,13 +418,14 @@
   }
 
   async function inspect(painting) {
-    if (busy || dialog.open) return;
+    if (walking || busy || dialog.open) return;
     // Occupé dès maintenant : un double-clic pendant la marche ne doit pas décrocher deux fois.
     busy = true;
     gallery.setAttribute("data-busy", "");
     head.style.transform = "";
     setHovered(null);
     var k = Number(painting.getAttribute("data-bay"));
+    painting.removeAttribute("data-hover-suppressed");
     if (k !== position) {
       // Tableau plus loin dans le couloir : on marche d'abord jusqu'à lui.
       var from = position;
@@ -462,11 +481,13 @@
 
     if (painting) {
       if (animate) {
+        painting.setAttribute("data-hover-suppressed", "");
         painting.classList.add("is-landing");
         painting.classList.remove("is-lifted");
         afterTransform(painting, FLIGHT_MS).then(function () { painting.classList.remove("is-landing"); });
       } else {
         painting.classList.remove("is-lifted", "is-landing");
+        painting.removeAttribute("data-hover-suppressed");
       }
       if (!options.leaving) painting.focus({ preventScroll: true });
     }
@@ -550,6 +571,7 @@
     if (!closing && lifted) {
       gallery.removeAttribute("data-inspecting");
       lifted.classList.remove("is-lifted", "is-landing");
+      lifted.removeAttribute("data-hover-suppressed");
       lifted = null;
       busy = false;
       gallery.removeAttribute("data-busy");
