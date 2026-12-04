@@ -2,10 +2,11 @@
 <dialog class="bj-dialog" data-bj-dialog aria-labelledby="bj-title">
   <div class="bj-room" data-bj-room>
     <header class="bj-head">
-      <h2 id="bj-title" class="bj-title">Table de blackjack</h2>
-      <p class="bj-balance">Jetons <b data-bj-balance>1 000</b></p>
+      <h2 id="bj-title" class="bj-title"><small>Salon de jeu du musée</small>Table de blackjack</h2>
+      <p class="bj-balance"><span>Jetons</span> <b data-bj-balance>1 000</b></p>
+      <button type="button" class="bj-sound" data-bj-sound aria-pressed="true" title="Couper ou remettre le son"><span aria-hidden="true">♪</span> <span data-bj-sound-label>Son</span></button>
       <button type="button" class="bj-help-button" data-bj-help-open aria-controls="bj-rules" aria-expanded="false">Aide</button>
-      <button type="button" class="button button-ghost bj-leave" data-bj-leave>Quitter la table</button>
+      <button type="button" class="bj-btn bj-btn-ghost bj-leave" data-bj-leave>Quitter la table</button>
     </header>
 
     <div class="bj-felt-big">
@@ -15,11 +16,15 @@
         <div class="bj-cards" data-bj-dealer></div>
       </section>
 
-      <p class="bj-felt-print" aria-hidden="true">Le blackjack paie 3 pour 2 · Le croupier reste sur 17 · Assurance 2 pour 1</p>
+      <p class="bj-felt-print" aria-hidden="true"><span>Le blackjack paie 3 pour 2</span><i>◆</i><span>Le croupier reste sur 17</span><i>◆</i><span>Assurance 2 pour 1</span></p>
       <p class="bj-message" data-bj-message role="status" aria-live="polite">Choisissez votre mise, puis distribuez.</p>
 
       <section class="bj-area bj-player" aria-label="Vos mains">
         <div class="bj-hands" data-bj-hands></div>
+        {# La mise en cours : une pile de jetons dans le cercle de mise ; un clic sur la pile reprend le jeton du dessus. #}
+        <div class="bj-spot" data-bj-spot>
+          <button type="button" class="bj-stack" data-bj-stack aria-label="Mise vide" disabled></button>
+        </div>
       </section>
     </div>
 
@@ -32,26 +37,26 @@
           <button type="button" class="bj-chip bj-chip-100" data-bj-chip="100">100</button>
         </div>
         <p class="bj-bet">Mise <b data-bj-bet>0</b></p>
-        <button type="button" class="button button-ghost" data-bj-clear>Effacer</button>
-        <button type="button" class="button button-primary" data-bj-deal>Distribuer <kbd>Entrée</kbd></button>
+        <button type="button" class="bj-btn bj-btn-ghost" data-bj-clear>Effacer</button>
+        <button type="button" class="bj-btn bj-btn-primary" data-bj-deal>Distribuer <kbd>Entrée</kbd></button>
       </div>
 
       <div class="bj-panel bj-actions" data-bj-actions hidden>
-        <button type="button" class="button button-primary" data-bj-action="hit">Tirer <kbd>T</kbd></button>
-        <button type="button" class="button" data-bj-action="stand">Rester <kbd>R</kbd></button>
-        <button type="button" class="button button-ghost" data-bj-action="double">Doubler <kbd>D</kbd></button>
-        <button type="button" class="button button-ghost" data-bj-action="split">Séparer <kbd>S</kbd></button>
+        <button type="button" class="bj-btn bj-btn-primary" data-bj-action="hit">Tirer <kbd>T</kbd></button>
+        <button type="button" class="bj-btn" data-bj-action="stand">Rester <kbd>R</kbd></button>
+        <button type="button" class="bj-btn bj-btn-ghost" data-bj-action="double">Doubler <kbd>D</kbd></button>
+        <button type="button" class="bj-btn bj-btn-ghost" data-bj-action="split">Séparer <kbd>S</kbd></button>
       </div>
 
       <div class="bj-panel bj-insurance" data-bj-insurance hidden>
         <p>Le croupier montre un As. Prendre l'assurance (<b data-bj-insurance-cost>0</b> jetons) ?</p>
-        <button type="button" class="button button-primary" data-bj-insure="yes">Oui</button>
-        <button type="button" class="button button-ghost" data-bj-insure="no">Non</button>
+        <button type="button" class="bj-btn bj-btn-primary" data-bj-insure="yes">Oui</button>
+        <button type="button" class="bj-btn bj-btn-ghost" data-bj-insure="no">Non</button>
       </div>
 
       <div class="bj-panel bj-broke" data-bj-broke hidden>
         <p>Plus assez de jetons. Quittez la table et revenez : vous repartirez avec 1 000 jetons.</p>
-        <button type="button" class="button button-primary" data-bj-leave>Quitter la table</button>
+        <button type="button" class="bj-btn bj-btn-primary" data-bj-leave>Quitter la table</button>
       </div>
     </div>
 
@@ -100,6 +105,8 @@
         <ul>
           <li>Sabot de 6 jeux, remélangé quand les trois quarts ont été joués.</li>
           <li>Vous commencez avec 1 000 jetons. Quitter la table et revenir remet le compteur à 1 000.</li>
+          <li>Touchez la pile de jetons de votre mise pour reprendre le jeton du dessus ; « Effacer » reprend toute la mise.</li>
+          <li>Le bouton ♪ coupe ou remet les bruitages (cartes et jetons).</li>
           <li>Clavier : <kbd>Entrée</kbd> distribue, <kbd>Échap</kbd> quitte la table.</li>
         </ul>
         <p class="bj-rules-note">Jetons fictifs : aucun argent réel n'est en jeu.</p>

@@ -33,6 +33,13 @@
   });
   var rules = dialog.querySelector("[data-bj-rules]");
   var helpButton = dialog.querySelector("[data-bj-help-open]");
+  var spot = dialog.querySelector("[data-bj-spot]");
+  var stackButton = dialog.querySelector("[data-bj-stack]");
+  var soundButton = dialog.querySelector("[data-bj-sound]");
+  var soundLabel = dialog.querySelector("[data-bj-sound-label]");
+  // Bruitages (blackjack-sound.js) ; sans lui, la table reste muette mais fonctionne.
+  var SFX = window.MuseumBlackjackSound || { play: function () {}, isEnabled: function () { return false; }, setEnabled: function () {} };
+  var CHIP_VALUES = [100, 50, 25, 10];
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var SUITS = {
@@ -45,6 +52,7 @@
 
   var game = null;
   var bet = 0;
+  var betChips = [];          // la pile de la mise, du bas vers le haut (une valeur par jeton)
   var animating = false;
   var leaving = false;
   var shownBalance = 0;
@@ -227,6 +235,8 @@
 
     var max = game.maxBet();
     betEl.textContent = format(bet);
+    spot.hidden = bettingPanel.hidden;
+    renderStack(betting);
     chipButtons.forEach(function (chip) {
       chip.disabled = !betting || bet + Number(chip.getAttribute("data-bj-chip")) > max;
     });
@@ -256,6 +266,7 @@
     switch (event.type) {
       case "shuffle":
         setMessage("Le sabot est remélangé.");
+        SFX.play("shuffle");
         if (motion()) shoe.animate([
           { transform: "rotate(8deg)" }, { transform: "rotate(-4deg) scale(1.08)" }, { transform: "rotate(8deg)" }
         ], { duration: 500, easing: "ease-in-out" });
@@ -270,6 +281,7 @@
         rearrange(function () { target.appendChild(el); });
         if (event.to === "dealer") view.dealer.push(entry);
         else view.hands[event.hand].cards.push(entry);
+        SFX.play("deal");
         await slideFromShoe(el);
         refreshTotals();
         await wait(90);
@@ -281,6 +293,7 @@
         if (hole) {
           hole.hidden = false;
           hole.el.classList.remove("is-down");
+          SFX.play("flip");
           hole.el.setAttribute("aria-label", cardLabel(hole.card));
           await wait(520);
           refreshTotals();
@@ -313,6 +326,7 @@
         var doubled = view.hands[event.hand];
         doubled.bet = event.bet;
         doubled.chip.textContent = format(event.bet);
+        SFX.play("chip");
         pop(doubled.chip);
         showBalance(game.balance);
         await wait(200);
@@ -329,6 +343,7 @@
         });
         fresh.cards.push(moved);
         view.hands.splice(event.hand + 1, 0, fresh);
+        SFX.play("chip");
         setActive(event.hand);
         showBalance(game.balance);
         refreshTotals();
@@ -377,9 +392,11 @@
     var summary = net > 0 ? "Vous gagnez " + format(net) + " jetons." : net < 0 ? "Vous perdez " + format(-net) + " jetons." : "Mise rendue.";
     setMessage(parts.join(" · ") + " — " + summary);
     showBalance(game.balance);
+    if (net > 0) {
+      SFX.play("win", event.hands.some(function (result) { return result.outcome === "blackjack"; }));
+    }
     // Prochaine mise : la même, si on peut encore se la permettre.
-    bet = Math.min(game.lastBet, game.maxBet());
-    if (bet < RULES.minBet) bet = 0;
+    setBet(Math.min(game.lastBet, game.maxBet()));
   }
 
   var roundStartBalance = 0;
@@ -419,11 +436,109 @@
     play(events);
   }
 
-  function addChip(value) {
+  // ------------------------------------------------------------ la pile de la mise
+  // Une mise donnée, en jetons : les plus gros d'abord (100, 50, 25, 10).
+  function setBet(amount) {
+    betChips = [];
+    var rest = amount >= RULES.minBet ? amount : 0;
+    CHIP_VALUES.forEach(function (value) {
+      while (rest >= value) {
+        betChips.push(value);
+        rest -= value;
+      }
+    });
+    betChips.reverse(); // les gros jetons en bas de la pile
+    bet = betChips.reduce(function (sum, value) { return sum + value; }, 0);
+  }
+
+  function renderStack(enabled) {
+    var signature = betChips.join(",");
+    if (stackButton.getAttribute("data-signature") !== signature) {
+      stackButton.setAttribute("data-signature", signature);
+      var nodes = betChips.slice(-14).map(function (value, i) {
+        var chip = document.createElement("span");
+        chip.className = "bj-stack-chip bj-v" + value;
+        chip.style.setProperty("--i", String(i));
+        return chip;
+      });
+      var label = document.createElement("b");
+      label.className = "bj-stack-total";
+      label.textContent = bet ? format(bet) : "Misez";
+      nodes.push(label);
+      stackButton.replaceChildren.apply(stackButton, nodes);
+    }
+    stackButton.disabled = !enabled || !betChips.length;
+    stackButton.setAttribute("aria-label", betChips.length
+      ? "Mise : " + format(bet) + " jetons. Reprendre le jeton du dessus"
+      : "Mise vide");
+  }
+
+  // Le jeton part du rack et vole jusqu'au sommet de la pile ; il tinte en se posant.
+  function flyChip(fromButton, value, done) {
+    if (!motion()) {
+      done();
+      return;
+    }
+    var from = fromButton.getBoundingClientRect();
+    var chips = stackButton.querySelectorAll(".bj-stack-chip");
+    var top = chips.length ? chips[chips.length - 1].getBoundingClientRect() : stackButton.getBoundingClientRect();
+    var flyer = document.createElement("span");
+    flyer.className = "bj-fly-chip bj-v" + value;
+    flyer.style.left = from.left + from.width / 2 + "px";
+    flyer.style.top = from.top + from.height / 2 + "px";
+    dialog.appendChild(flyer);
+    var dx = top.left + top.width / 2 - (from.left + from.width / 2);
+    var dy = top.top + top.height / 2 - 6 - (from.top + from.height / 2);
+    flyer.animate([
+      { transform: "translate(-50%, -50%) scale(1) rotate(0deg)" },
+      { transform: "translate(calc(-50% + " + dx * 0.5 + "px), calc(-50% + " + (dy * 0.5 - 40) + "px)) scale(.9) rotate(140deg)", offset: 0.5 },
+      { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.8, .3) rotate(0deg)" }
+    ], { duration: 320, easing: "cubic-bezier(.3, .6, .4, 1)" }).finished.then(function () {
+      flyer.remove();
+      done();
+    }, function () {
+      flyer.remove();
+      done();
+    });
+  }
+
+  function addChip(value, fromButton) {
     if (animating) return;
     if (bet + value > game.maxBet()) return;
+    betChips.push(value);
     bet += value;
-    refreshControls();
+    flyChip(fromButton, value, function () {
+      SFX.play("chip");
+      refreshControls();
+      var chips = stackButton.querySelectorAll(".bj-stack-chip");
+      if (chips.length && motion()) {
+        chips[chips.length - 1].animate([
+          { transform: "translateY(calc(var(--i) * -5px - 10px))", opacity: 0.6 },
+          { transform: "translateY(calc(var(--i) * -5px))", opacity: 1 }
+        ], { duration: 160, easing: "cubic-bezier(.3, 1.5, .5, 1)" });
+      }
+      pop(betEl);
+    });
+    // (La pile n'est redessinée qu'à l'atterrissage : le jeton n'apparaît pas deux fois.)
+  }
+
+  // Reprendre le jeton du dessus (clic sur la pile).
+  function removeTopChip() {
+    if (animating || !betChips.length) return;
+    var value = betChips.pop();
+    bet -= value;
+    var chips = stackButton.querySelectorAll(".bj-stack-chip");
+    var topChip = chips[chips.length - 1];
+    SFX.play("chipOff");
+    var finish = function () { refreshControls(); };
+    if (topChip && motion()) {
+      topChip.animate([
+        { transform: "translateY(calc(var(--i) * -5px))", opacity: 1 },
+        { transform: "translateY(calc(var(--i) * -5px - 26px)) scale(.9)", opacity: 0 }
+      ], { duration: 200, easing: "ease-in", fill: "forwards" }).finished.then(finish, finish);
+    } else {
+      finish();
+    }
     pop(betEl);
   }
 
@@ -440,11 +555,27 @@
   }
 
   chipButtons.forEach(function (chip) {
-    chip.addEventListener("click", function () { addChip(Number(chip.getAttribute("data-bj-chip"))); });
+    chip.addEventListener("click", function () { addChip(Number(chip.getAttribute("data-bj-chip")), chip); });
   });
+  stackButton.addEventListener("click", removeTopChip);
   clearButton.addEventListener("click", function () {
+    if (animating || !betChips.length) return;
+    SFX.play("chipsOff", betChips.length);
+    betChips = [];
     bet = 0;
     refreshControls();
+  });
+
+  // Son : coupé ou rétabli, et mémorisé.
+  function refreshSound() {
+    var on = SFX.isEnabled();
+    soundButton.setAttribute("aria-pressed", String(on));
+    soundLabel.textContent = on ? "Son" : "Muet";
+  }
+  soundButton.addEventListener("click", function () {
+    SFX.setEnabled(!SFX.isEnabled());
+    refreshSound();
+    if (SFX.isEnabled()) SFX.play("chip");
   });
   dealButton.addEventListener("click", deal);
   Object.keys(actionButtons).forEach(function (name) {
@@ -454,6 +585,7 @@
     button.addEventListener("click", function () {
       if (animating || game.phase !== "insurance") return;
       var take = button.getAttribute("data-bj-insure") === "yes";
+      if (take) SFX.play("chip");
       var events = game.answerInsurance(take);
       showBalance(game.balance);
       play(events);
@@ -511,7 +643,8 @@
     animating = false;
     openedFrom = fromRect || null;
     game = new BJ.Game();
-    bet = Math.min(50, game.maxBet());
+    setBet(Math.min(50, game.maxBet()));
+    refreshSound();
     view = { dealer: [], hands: [] };
     dealerEl.replaceChildren();
     handsEl.replaceChildren();
@@ -526,12 +659,19 @@
     dialog.showModal();
     // showModal donne le focus au premier bouton (« Aide ») : on le place plutôt sur « Distribuer ».
     (dealButton.disabled ? chipButtons[0] : dealButton).focus({ preventScroll: true });
-    var done = function () { emit("shown"); };
+    var shown = false;
+    var done = function () {
+      if (shown || !dialog.open) return;
+      shown = true;
+      emit("shown");
+    };
     if (!motion()) {
       done();
       return;
     }
     room.animate(fromTable(), { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" }).finished.then(done, done);
+    // Filet de sécurité : un onglet en arrière-plan peut geler l'animation ; on n'attend pas plus.
+    window.setTimeout(done, 800);
     try {
       dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, pseudoElement: "::backdrop" });
     } catch (error) { /* navigateur sans animation du fond : tant pis */ }
@@ -557,9 +697,13 @@
     if (!dialog.open || leaving) return;
     leaving = true;
     emit("leaving");
+    var finished = false;
     var finish = function () {
+      if (finished) return;
+      finished = true;
       dialog.close();
       window.cancelAnimationFrame(balanceFrame);
+      room.getAnimations().forEach(function (animation) { animation.cancel(); });
       emit("closed");
     };
     if (!motion()) {
@@ -571,10 +715,9 @@
       delete copy.offset;
       return copy;
     });
-    room.animate(keyframes, { duration: 380, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" }).finished.then(function () {
-      finish();
-      room.getAnimations().forEach(function (animation) { animation.cancel(); });
-    }, finish);
+    room.animate(keyframes, { duration: 380, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" }).finished.then(finish, finish);
+    // Filet de sécurité : si l'animation est gelée (onglet en arrière-plan), on se lève quand même.
+    window.setTimeout(finish, 600);
   }
 
   // Filet de sécurité : si le dialogue se ferme autrement, la galerie retrouve la main.
