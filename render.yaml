@@ -2,7 +2,7 @@
 # Le site Django vit dans app/website ; tout se lance depuis ce dossier.
 services:
   - type: web
-    name: musee-des-reussites
+    name: musee-des-ailes-red-bull
     runtime: python
     plan: free
     rootDir: app/website
