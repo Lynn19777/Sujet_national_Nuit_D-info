@@ -6,46 +6,6 @@
       <p class="lead">Chaque année est un tableau, de la première Nuit de l'Info en 2007 jusqu'en 2046. Avancez sous la verrière ; survolez une toile, elle se décolle du mur ; cliquez, elle vient à vous avec son cartel : ce qui se passait cette année-là, la Nuit de l'Info du moment, et ce qui allait suivre. Au bout du couloir : une faille temporelle, et l'aile des souvenirs du futur.</p>
     </header>
 
-    <div class="frise-tools">
-      <form class="filters" method="get" action="#frise" aria-label="Filtrer la frise">
-        <div class="field">
-          <label for="filtre-nature">Nature</label>
-          <select id="filtre-nature" name="nature">
-            <option value="">Toutes</option>
-            {% for value, label in memories %}
-              <option value="{{ value }}"{% if selected.nature == value %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field">
-          <label for="filtre-origine">Origine</label>
-          <select id="filtre-origine" name="origine">
-            <option value="">Toutes</option>
-            {% for value, label in origins %}
-              <option value="{{ value }}"{% if selected.origine == value %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field">
-          <label for="filtre-salle">Salle</label>
-          <select id="filtre-salle" name="salle">
-            <option value="">Toutes</option>
-            {% for room in rooms %}
-              <option value="{{ room.slug }}"{% if selected.salle == room.slug %} selected{% endif %}>{{ room.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field field-actions">
-          <button type="submit" class="button button-primary">Accrocher</button>
-          {% if is_filtered %}<a href="{% url 'museum:home' %}#frise">Tout raccrocher</a>{% endif %}
-        </div>
-      </form>
-      <p class="js-only view-switch"><button type="button" class="button button-ghost" data-view-toggle aria-pressed="false">Voir la frise en liste</button></p>
-    </div>
-
-    <p class="filters-status" role="status">{{ timeline_count }} réussite{{ timeline_count|pluralize }} · {{ years|length }} tableau{{ years|length|pluralize:"x" }} accroché{{ years|length|pluralize }}.</p>
-  </div>
-
   {% if years %}
     <div class="gallery js-only" data-gallery>
       <div class="gallery-frame" data-gallery-frame>
