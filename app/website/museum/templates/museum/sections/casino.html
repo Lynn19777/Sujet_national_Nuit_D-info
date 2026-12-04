@@ -1,0 +1,59 @@
+<section id="casino" class="section-block section-casino js-only" aria-labelledby="titre-casino" data-casino>
+  <div class="wrap">
+    <header class="section-head">
+      <p class="section-kicker"><span class="kicker-index">Défi CGI</span> Le casino des curiosités</p>
+      <h2 id="titre-casino"><span class="hl">La roulette</span> des réussites</h2>
+      <p class="lead">Chaque case représente une peinture du musée. Faites tourner la roue pour découvrir une réussite choisie parmi toute la collection ; vos avis peuvent personnaliser les prochains tours.</p>
+    </header>
+
+    <div class="casino-table">
+      <div class="casino-wheel-wrap">
+        <div class="casino-wheel-stage" role="img" aria-label="Roulette de casino. Chaque numéro correspond à une peinture listée sous les commandes.">
+          <svg class="casino-wheel" data-casino-wheel viewBox="0 0 500 500" aria-hidden="true" focusable="false">
+            <circle class="casino-wheel-back" cx="250" cy="250" r="248" />
+            <circle class="casino-wheel-rim" cx="250" cy="250" r="239" />
+            <circle class="casino-wheel-track" cx="250" cy="250" r="227" />
+            <g data-casino-sectors></g>
+            <circle class="casino-wheel-hub-ring" cx="250" cy="250" r="72" />
+            <circle class="casino-wheel-hub" cx="250" cy="250" r="63" />
+            <text class="casino-wheel-hub-title" x="250" y="245">MUSÉE</text>
+            <text class="casino-wheel-hub-subtitle" x="250" y="271">ROULETTE</text>
+            <g data-casino-studs></g>
+          </svg>
+        </div>
+        <p class="casino-wheel-caption">La roulette des merveilles</p>
+      </div>
+
+      <div class="casino-play">
+        <p class="casino-kicker">Toutes les œuvres sont en jeu</p>
+        <p class="casino-count" data-casino-count></p>
+        <p class="casino-odds" data-casino-odds>Chaque numéro correspond à une peinture. Vos avis, facultatifs, aident l'IA à personnaliser les prochains tours.</p>
+        <button type="button" class="button button-primary casino-spin" data-casino-spin>Faire tourner la roulette</button>
+        <button type="button" class="button button-ghost casino-reset" data-casino-reset>Réinitialiser les préférences</button>
+        <p class="casino-feedback" data-casino-status role="status" aria-live="polite">La roulette est prête : chaque réussite possède sa propre case.</p>
+        <details class="casino-inventory">
+          <summary data-casino-inventory-label>Voir les peintures en jeu</summary>
+          <ol data-casino-inventory></ol>
+        </details>
+      </div>
+
+      <div class="casino-result" data-casino-result aria-live="polite" aria-atomic="true" hidden>
+        <p class="casino-kicker" data-casino-room></p>
+        <p class="casino-result-art" data-casino-art aria-hidden="true"></p>
+        <h3 data-casino-title></h3>
+        <p data-casino-summary></p>
+        <p class="casino-reason" data-casino-reason></p>
+        <p class="casino-result-actions">
+          <a class="button button-primary" data-casino-link href="#salles">Explorer cette réussite</a>
+        </p>
+        <fieldset class="casino-rating">
+          <legend>Cette peinture vous intéresse-t-elle ? (facultatif)</legend>
+          <button type="button" class="button" data-casino-rating="yes">J'aime cette œuvre</button>
+          <button type="button" class="button" data-casino-rating="no">Pas pour moi</button>
+        </fieldset>
+      </div>
+    </div>
+
+    <p class="casino-explainer"><strong>Une IA qui apprend, pas une boîte noire :</strong> chaque case est une peinture précise. Un modèle bayésien apprend de vos avis sur les œuvres et ajuste les prochains tirages, tout en gardant chaque réussite possible. Vos préférences restent dans ce navigateur et ne quittent jamais votre appareil. Aucun achat ni argent réel.</p>
+  </div>
+</section>

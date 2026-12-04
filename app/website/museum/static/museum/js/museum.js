@@ -174,6 +174,16 @@
   updateMemory();
   window.setInterval(updateMemory, 1000);
 
+  var navigation = window.performance.getEntriesByType("navigation")[0];
+  var isReload = navigation ? navigation.type === "reload"
+    : window.performance.navigation && window.performance.navigation.type === 1;
+  if (isReload) {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.addEventListener("pageshow", function () {
+      window.scrollTo(0, 0);
+    }, { once: true });
+  }
+
   // ---------- Page unique : ouvrir le bloc visé par une ancre ----------
   // Un lien vers une pièce rangée dans un <details> fermé l'ouvre avant d'y défiler.
   function revealTarget() {

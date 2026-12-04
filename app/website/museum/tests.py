@@ -8,6 +8,7 @@ from .paintings import paint
 HOME = "/"
 SECTIONS = [
     "accueil",
+    "casino",
     "salles",
     "frise",
     "livre-d-or",
@@ -73,6 +74,25 @@ class LandingPageTests(TestCase):
         exhibit = Exhibit.objects.filter(memory=Memory.FUTUR).first()
         self.assertContains(self.response, f'data-revive="{exhibit.slug}"')
         self.assertContains(self.response, "Souvenir du futur")
+
+    def test_casino_roulette_recommends_a_real_museum_exhibit(self):
+        exhibit = Exhibit.objects.select_related("room").first()
+        self.assertContains(self.response, 'id="casino"')
+        self.assertContains(self.response, 'data-casino-spin')
+        self.assertContains(self.response, 'data-casino-rating="yes"')
+        self.assertContains(self.response, 'data-casino-rating="no"')
+        self.assertContains(self.response, 'data-casino-sectors')
+        self.assertContains(self.response, 'data-casino-inventory')
+        self.assertContains(self.response, "peintures en jeu")
+        self.assertContains(self.response, 'data-casino-exhibit', count=Exhibit.objects.count())
+        self.assertNotContains(self.response, 'data-casino-tokens')
+        self.assertNotContains(self.response, "jetons")
+        self.assertContains(
+            self.response,
+            f'data-casino-slug="{exhibit.slug}" data-casino-theme="{exhibit.room.theme}" data-casino-room="{exhibit.room.name}"',
+        )
+        self.assertContains(self.response, "Aucun achat ni argent réel")
+        self.assertContains(self.response, "bayésien")
 
     def test_old_separate_pages_are_gone(self):
         for url in ["/salles/", "/frise/", "/visites/", "/reussites/crispr-cas9/", "/livre-d-or/"]:

@@ -11,8 +11,10 @@
   <script src="{% static 'museum/js/prefs.js' %}"></script>
   <link rel="stylesheet" href="{% static 'museum/css/museum.css' %}">
   <link rel="stylesheet" href="{% static 'museum/css/gallery.css' %}">
+  <link rel="stylesheet" href="{% static 'museum/css/casino.css' %}">
   <script src="{% static 'museum/js/museum.js' %}" defer></script>
   <script src="{% static 'museum/js/gallery.js' %}" defer></script>
+  <script src="{% static 'museum/js/casino.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -54,6 +56,7 @@
         <nav class="main-nav" aria-label="Sections du musée">
           <ul>
             <li><a href="{{ anchor_base }}#frise" data-spy="frise">La galerie</a></li>
+            <li><a href="{{ anchor_base }}#casino">La roulette</a></li>
             <li><a href="{{ anchor_base }}#salles" data-spy="salles">Salles</a></li>
             <li><a href="{{ anchor_base }}#livre-d-or" data-spy="livre-d-or">Livre d'or</a></li>
             <li><a href="{{ anchor_base }}#a-propos" data-spy="a-propos">À propos</a></li>

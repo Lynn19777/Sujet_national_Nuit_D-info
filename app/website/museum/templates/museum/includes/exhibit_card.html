@@ -1,4 +1,4 @@
-<article id="reussite-{{ exhibit.slug }}" class="card exhibit-card theme-{{ exhibit.room.theme }}{% if exhibit.is_future %} is-future{% endif %}" aria-labelledby="titre-reussite-{{ exhibit.slug }}">
+<article id="reussite-{{ exhibit.slug }}" class="card exhibit-card theme-{{ exhibit.room.theme }}{% if exhibit.is_future %} is-future{% endif %}" data-casino-exhibit data-casino-slug="{{ exhibit.slug }}" data-casino-theme="{{ exhibit.room.theme }}" data-casino-room="{{ exhibit.room.name }}" aria-labelledby="titre-reussite-{{ exhibit.slug }}">
   <div class="card-art{% if exhibit.is_future %} memory-fade{% endif %}" aria-hidden="true"{% if exhibit.is_future %} data-memory="{{ exhibit.slug }}"{% endif %}>{{ exhibit.icon }}</div>
   <div class="card-body">
     <p class="card-meta"><span class="year">{{ exhibit.year }}</span> · {{ exhibit.get_origin_display }}</p>

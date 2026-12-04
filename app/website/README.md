@@ -12,6 +12,7 @@ haut de l'écran, mène à chaque section par une ancre.
 | --- | --- |
 | Salles thématiques | `#salles` : six salles (Cosmos, Vivant, Planète, Numérique, Vivre ensemble, Cabinet des curiosités) ; chaque pièce se déplie avec « En savoir plus » |
 | Inventions de 2006 à 2046 | `#frise` : la **Galerie du Temps**, un couloir de musée en 3D. Chaque année est un tableau génératif accroché aux murs ; on clique pour avancer sous la verrière. Survolé, un tableau se décolle du mur ; cliqué, il vient remplir l'écran et ouvre son cartel : ce qui se passait cette année-là, ses réussites, **la Nuit de l'Info de l'année** (édition, sujet, participants, équipes, sites, défis, source officielle) et ce qu'on pouvait en attendre. Une faille temporelle sépare l'histoire vérifiée de l'aile des souvenirs du futur. Vue liste disponible (et utilisée sans JavaScript). |
+| Roulette de découvertes (défi CGI) | `#casino` : une roulette gratuite comporte une case par réussite du musée ; les avis facultatifs apprennent au modèle bayésien à personnaliser les tirages par peinture. Aucun achat ni argent réel. |
 | « Vos souvenirs du futur s'effacent » | Barre de progression jusqu'à 8 h 01 ; les illustrations des pièces futures pâlissent et peuvent être ravivées |
 | Accessible au plus grand nombre | `#accessibilite` : préférences d'affichage, navigation clavier, contraste AA, fonctionne sans JavaScript |
 
@@ -90,6 +91,11 @@ app/website/
   archives officielles, `https://www.nuitdelinfo.com/archives/<année>` (dates, sujet, partenaire, participants,
   équipes, sites, défis). Chaque édition a son tableau, même sans réussite exposée cette année-là, et un
   histogramme commun des participants (un seul `<template>` partagé) situe l'édition dans l'histoire de la Nuit.
+- **Défi CGI — roulette des réussites** (`templates/museum/sections/casino.html`, `static/museum/js/casino.js`,
+  `static/museum/css/casino.css`) : chaque case numérotée correspond à une réussite précise du musée.
+  Un bandit bayésien (échantillonnage de Thompson par peinture) met à jour les tirages à partir des avis facultatifs ;
+  la roue s'arrête sur la peinture sélectionnée et son numéro. Les préférences restent dans `localStorage`,
+  sans compte ni appel réseau. Aucun achat ni argent réel.
 - **Tableaux génératifs** (`museum/paintings.py`) : un SVG unique par année, composé selon la salle dominante
   (nocturne cosmique, étude organique, paysage, composition néo-plastique, ronde, surréalisme) et tiré d'un
   générateur initialisé par l'année, donc identique à chaque visite. Les années du futur ont des aurores et se brouillent.
