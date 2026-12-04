@@ -122,5 +122,10 @@ app/website/
 - **Sobriété** : aucune ressource externe (polices, CDN, traceurs), illustrations en emojis.
 - **Sécurité** : Content-Security-Policy stricte (`default-src 'self'`, aucun script en ligne) grâce au support CSP
   natif de Django 6.1, protection CSRF, champ piège anti-robots sur le livre d'or, échappement de tous les contenus.
-- **Production** : définir `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` et `DJANGO_ALLOWED_HOSTS`, puis
-  `manage.py collectstatic`.
+- **Déploiement sur Render** : le [Blueprint](../../render.yaml) crée le service `musee-des-ailes-casino`
+  depuis la racine du dépôt. Son répertoire racine est `app/website` ; il installe `requirements.txt`,
+  exécute `collectstatic` et `migrate`, puis démarre Gunicorn. Render génère `DJANGO_SECRET_KEY` ;
+  `DJANGO_DEBUG=0` est configuré et le nom d'hôte Render est autorisé automatiquement.
+  La base reste SQLite : le plan gratuit n'a pas de disque persistant, les entrées du livre d'or et
+  les modifications d'administration peuvent donc être perdues lors d'un redémarrage ou redéploiement.
+  Utiliser une base PostgreSQL configurée dans Django pour conserver ces données.
